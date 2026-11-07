@@ -35,7 +35,9 @@ def main():
             page.goto(url)
             page.wait_for_function('typeof MB_editor==="object" && !!MB_editor.project.libraryNamed("P2 Core")',timeout=60000)
             page.locator('[data-ide="app-preloader"]').wait_for(state='hidden',timeout=60000)
-            assert page.evaluate('MB_editor.project.allFunctions().length')==79
+            automatic=page.evaluate('MB_editor.project.allFunctions().map(f=>f.functionName)')
+            assert len(automatic)==82
+            assert {'p2DigitalWrite','p2DigitalInput','p2DigitalRead'}.issubset(automatic)
             for name in names:
                 assert page.locator('.libraries__list').get_by_text(name,exact=True).count()==0
             for name in names:
@@ -100,7 +102,7 @@ def main():
             assert page.evaluate('window.hardwareRequests')==0
             assert not errors,errors
             result={'physical_hardware':False,'hardware_requests':0,'page_errors':errors,
-                    'automatic_functions':79,'optional_libraries_added_through_UI':names,
+                    'automatic_functions':len(automatic),'optional_libraries_added_through_UI':names,
                     'optional_palette_selectors':selectors,'compiled_functions':len(state['names']),
                     'project_save_reload_preserves_functions':True,'source_edit_changes_bytecode':True,
                     'hidden_dependencies_preserved_after_reload':True,
