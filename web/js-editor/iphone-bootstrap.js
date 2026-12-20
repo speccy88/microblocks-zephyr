@@ -6,6 +6,7 @@
     MicroBlocksIPhone.installCompiler(MB_Compiler);
     const browser = window.MicroBlocksBrowser;
     MicroBlocksIPhone.install(MB_CommPort, () => address, browser ? () => browser.bridge : undefined);
+    const piSession = browser?.runtime === 'board' && browser.board === 'pi5';
     const native = () => window.webkit?.messageHandlers?.microblocks;
     // Stock icon labels are literal English. The phone displays them as menu
     // captions too. Keep them bound to GetText without changing pinned assets.
@@ -31,6 +32,10 @@
         'Wi-Fi board':'Carte Wi-Fi', 'Board website':'Site de la carte',
         'Join the same network as your board. Its MicroBlocks Wi-Fi firmware must already be installed.':
             'Connecte-toi au réseau Wi-Fi de la carte. Le micrologiciel MicroBlocks avec Wi-Fi doit déjà être installé.',
+        'Join the same network as your Raspberry Pi. Its SmallVM session must already be running.':
+            'Connecte-toi au réseau du Raspberry Pi. Sa session SmallVM doit déjà être démarrée.',
+        'Connect directly to the Pi over the local network or configured Tailscale site. Keep this page in the foreground while programming.':
+            'Utilise le réseau local ou le site Tailscale configuré pour le Pi. Garde cette page au premier plan pendant la programmation.',
         'Use the simulator without hardware. To program a Wi-Fi board, open its local website.':
             'Utilise le simulateur sans carte. Pour programmer une carte Wi-Fi, ouvre son site local.',
         'Safari on iPhone cannot connect to the USB port or Bluetooth here.':
@@ -173,6 +178,9 @@
         document.body.append(sheet);
         if (browser) {
             sheet.querySelector('.iphone-limit').textContent = browser.help();
+            if (piSession) {
+                sheet.querySelector('h1 + p').textContent = 'Join the same network as your Raspberry Pi. Its SmallVM session must already be running.';
+            }
             if (browser.runtime === 'pages') {
                 sheet.querySelector('h1').textContent = 'Wi-Fi board';
                 sheet.querySelector('h1 + p').textContent = 'Use the simulator without hardware. To program a Wi-Fi board, open its local website.';
@@ -525,7 +533,8 @@
                 p4: 'La connexion sans fil est indisponible pour cette carte. Utilise l’éditeur USB sur ordinateur.',
                 p2: 'Cette carte exige une connexion USB série sur ordinateur.',
                 ble: 'Safari sur iPhone ne permet pas de programmer la carte en Bluetooth.',
-                pi5: 'Utilise l’éditeur Linux du Raspberry Pi 5 pour les blocs propres à la carte.',
+                pi5: piSession ? 'Cette session locale permet de programmer le Pi. Le contrôle des GPIO et du MicroDuck est indisponible.' :
+                    'Utilise l’éditeur Linux du Raspberry Pi 5 pour les blocs propres à la carte.',
                 microduck: 'Utilise l’éditeur Linux du MicroDuck pour piloter le robot.',
                 unoq: 'Utilise l’éditeur pour ordinateur pour les fonctions propres à la carte UNO Q.'
             };

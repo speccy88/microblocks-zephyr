@@ -29,9 +29,6 @@ def package(source, output):
         "Connect uses this board\u2019s same-origin /ws/vm. Compatible Wi-Fi firmware is required. A socket alone does not confirm the VM is ready.",
         'Connect directly to the Pi over the local network or configured Tailscale site. Keep this page in the foreground while programming.')
     files['mobile-browser.js'] = browser.encode('utf-8')
-    files['iphone-bootstrap.js'] = replace_once(files['iphone-bootstrap.js'].decode('utf-8'),
-        'Join the same network as your board. Its MicroBlocks Wi-Fi firmware must already be installed.',
-        'Join the same network as your Raspberry Pi. Its SmallVM session must already be running.').encode('utf-8')
     files['pi-compiler.js'] = (ROOT / 'web/js-editor/pi-compiler.js').read_bytes()
     for name in ('pi-updates.js', 'pi-updates.css'):
         files[name] = (ROOT / 'web/js-editor' / name).read_bytes()
