@@ -10,6 +10,8 @@ from mobile_editor_source import MANIFEST, ROOT, read_editor
 from js_editor_shared_assets import assets as shared_assets, SCRIPTS as SHARED_SCRIPTS
 from editor_branding import plain_wordmark
 from package_js_editor import ANCHOR, REDIRECT
+from add_simulator import simulator_assets
+from mobile_pwa import add_pwa
 
 BOARDS = {'waveshare': 'rlcd', 'fruit-jam': 'fruit-jam', 'xrp-rp2350': 'xrp'}
 
@@ -23,6 +25,9 @@ def mobile_files(source, runtime='pages', board=None, desktop='../?layout=deskto
     overlays.update({name:(ROOT / 'web/mobile' / name).read_bytes() for name in
         ['mobile-browser.js', 'mobile-load.js', 'mobile-entry.js', 'mobile-entry.css']})
     overlays.update(shared_assets())
+    if runtime == 'pages':
+        overlays.update(simulator_assets())
+    simulator = ['simulator.js'] if runtime == 'pages' else []
     # Pages serves assets with max-age=600. A changed document must request the
     # matching UI bytes even when a returning browser has the prior release.
     # Board URLs stay unchanged for the embedded HTTP parsers.
@@ -35,7 +40,7 @@ def mobile_files(source, runtime='pages', board=None, desktop='../?layout=deskto
     html = html.replace(REDIRECT, '/* Same-origin board HTTP is intentional; browser transport enforces its scope. */')
     html = html.replace('window.onload = function () {', 'window.microblocksMobileStart = function () {')
     html = html.replace(ANCHOR, '\n'.join('<script src="' + name + '"></script>' for name in
-        [*SHARED_SCRIPTS, 'iphone-transport.js', 'mobile-browser.js', 'iphone-gestures.js', 'iphone-bootstrap.js', 'mobile-entry.js']) + '\n' + ANCHOR)
+        [*SHARED_SCRIPTS, 'iphone-transport.js', 'mobile-browser.js', 'iphone-gestures.js', *simulator, 'iphone-bootstrap.js', 'mobile-entry.js']) + '\n' + ANCHOR)
     viewport = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'
     if html.count(viewport) != 1:
         raise ValueError('Review changed viewport')
@@ -43,6 +48,8 @@ def mobile_files(source, runtime='pages', board=None, desktop='../?layout=deskto
     if runtime == 'board':
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="/mobile/">')
     html = html.replace('</head>', '<link rel="stylesheet" href="iphone.css">\n<link rel="stylesheet" href="mobile-entry.css">\n</head>')
+    if runtime == 'pages':
+        html = html.replace('</head>', '<link rel="stylesheet" href="simulator.css">\n</head>')
     html = re.sub(r'(<link\b[^>]*rel="stylesheet"[^>]*?\bhref=")([^"]+)"',
                   lambda m: m[1] + resource_url(m[2]) + '"', html)
     # Execute blocking scripts, then deferred scripts, exactly as the pinned
@@ -78,6 +85,8 @@ def mobile_files(source, runtime='pages', board=None, desktop='../?layout=deskto
                        ('Fruit Jam.ubl', 'boards/adafruit_fruit_jam/integration/Fruit_Jam.ubl')]:
         files['Libraries/Zephyr/' + name] = (ROOT / path).read_bytes()
     files['files.txt'] = ('\n'.join(sorted(files)) + '\n').encode()
+    if runtime == 'pages':
+        add_pwa(files)
     receipt = {'schema': 1, 'profile': 'mobile-web', 'runtime': runtime, 'board': board,
                'source_commit': json.loads(MANIFEST.read_text())['source_commit'],
                'touch_source_commit': 'e10a5ee90bd2f5b04b6bc9245d806764c3df2483',

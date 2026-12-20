@@ -69,13 +69,14 @@ def block_flows(page, touch):
 
     reset_scroll()
     before = script_state(page)
-    page.locator('#iphone-hand').click()
+    page.locator('#iphone-menu').click()
+    page.get_by_role('button', name='Pan without moving blocks', exact=True).click()
     start = first_point()
     old = page.evaluate('MB_editor.scripts.left()')
     touch.drag(start, (start[0] - 25, start[1] - 25))
     assert page.evaluate('MB_editor.scripts.left()') < old - 20
     assert script_state(page) == before
-    page.locator('#iphone-hand').click()
+    page.get_by_role('button', name='Resume editing', exact=True).click()
     reset_scroll()
     # A second finger before the grab becomes navigation, never a block click.
     start = first_point()
@@ -166,9 +167,9 @@ def main():
                 page.wait_for_timeout(400)
                 touch = Touch(page, context)
                 rect = page.locator('#canvas').bounding_box()
-                assert rect['width'] == width and rect['height'] >= height - 49, rect
-                targets = page.locator('.iphone-toolbar button').evaluate_all('els => els.map(e=>({label:e.ariaLabel,x:e.getBoundingClientRect().x,w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height}))')
-                assert len(targets) == 6 and all(t['w'] >= 44 and t['h'] >= 44 and t['x'] >= 0 and t['x']+t['w'] <= width for t in targets), targets
+                assert rect['width'] == width and rect['height'] >= height - 57, rect
+                targets = page.locator('.iphone-toolbar button, #iphone-zoom button, #iphone-blocks').evaluate_all('els => els.map(e=>({label:e.ariaLabel,x:e.getBoundingClientRect().x,w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height}))')
+                assert len(targets) == (10 if page.locator('#iphone-simulator').count() else 9) and all(t['w'] >= 44 and t['h'] >= 44 and t['x'] >= 0 and t['x']+t['w'] <= width for t in targets), targets
                 # Open/close every kind of chrome repeatedly, including short landscape.
                 for _ in range(3):
                     page.locator('#iphone-menu').click()
@@ -194,6 +195,7 @@ def main():
                     page.locator('#iphone-blocks').click()
                     assert not page.evaluate('MB_editor.palette.isVisible')
                     page.locator('#iphone-view').click()
+                    assert page.get_by_role('button', name='Reset to 100%', exact=True).is_visible()
                     assert page.locator('.scripts-pane-controls').is_visible()
                     tools = page.locator('.scripts-pane-controls').bounding_box()
                     assert tools['x'] >= 0, tools

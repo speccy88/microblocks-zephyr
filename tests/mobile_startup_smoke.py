@@ -20,7 +20,9 @@ def main():
     try:
         with sync_playwright() as pw:
             browser=pw.chromium.launch(executable_path=a.browser,headless=True,chromium_sandbox=True)
-            page=browser.new_page(viewport={'width':430,'height':932},is_mobile=True,has_touch=True)
+            # Hold every profile fetch, including reloads. A separate test
+            # exercises worker-controlled launches with the server offline.
+            page=browser.new_page(service_workers='block',viewport={'width':430,'height':932},is_mobile=True,has_touch=True)
             held,errors=[],[]
             page.on('pageerror',lambda error:errors.append(str(error)))
             page.route('**/iphone-boards.json',lambda route:held.append(route))

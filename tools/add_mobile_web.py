@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 from add_js_preview import files
 from package_mobile_editor import ROOT, package
+from mobile_pwa import install_tags
 
 
 def entry_tags(config, prefix=''):
@@ -32,7 +33,7 @@ def add(site):
         raise ValueError('Review changed portal entry script')
     if '<iframe' in html or html.count('class="board-choice"') != 8:
         raise ValueError('Review changed direct editor launcher')
-    html = re.sub(anchor, lambda m: entry_tags({'surface': 'launcher', 'mobile': 'mobile/index.html', 'desktop': './?layout=desktop'}) + m[0], html)
+    html = re.sub(anchor, lambda m: install_tags('mobile/') + entry_tags({'surface': 'launcher', 'mobile': 'mobile/index.html', 'desktop': './?layout=desktop'}) + m[0], html)
     (site / 'index.html').write_text(html, encoding='utf-8', newline='\n')
     for name in ['mobile-entry.js', 'mobile-entry.css']:
         (site / name).write_bytes((ROOT / 'web/mobile' / name).read_bytes())

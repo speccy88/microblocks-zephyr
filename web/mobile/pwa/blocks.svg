@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- SPDX-License-Identifier: MIT -->
+  <path fill="#16233b" d="M0 0h128v128H0z"/>
+  <path fill="#4ce4c1" d="M31 30h56a9 9 0 0 1 9 9v12a9 9 0 0 1-9 9H73l-7 9H54l-7-9H31a9 9 0 0 1-9-9V39a9 9 0 0 1 9-9Z"/>
+  <path fill="#f8fbff" d="M41 68h2l7 9h20l7-9h20a9 9 0 0 1 9 9v12a9 9 0 0 1-9 9H41a9 9 0 0 1-9-9V77a9 9 0 0 1 9-9Z"/>
+</svg>

@@ -6,17 +6,18 @@ adapter. The supplied mobile Scratch image is a layout reference only.
 
 ## Behavior
 
-- One 48-pixel toolbar uses small icons on targets at least 44 pixels square.
+- The 56-pixel toolbar and lower controls have 44-pixel or larger targets.
   Menu opens the original Project, Settings and Language controls. Blocks
-  toggles the category/palette area in either orientation. View tools holds
-  undo/redo and discrete zoom. Each toggle exposes its expanded/pressed state.
+  toggles the category palette. Add inserts a template without dragging.
+  Zoom and framing are visible at the bottom. Tap the percentage for 100%
+  and, on narrow screens, undo and redo. See the [touch workspace](TOUCH_WORKSPACE.md).
 - Hide controls maximizes the workspace. A persistent 44-pixel Show controls
   button restores it. Stop stays available when a verified link exists.
   Dialogs and menus remain scrollable on short screens.
 - A finger on empty scripts space pans. A finger on a block keeps the normal
-  drag/edit behavior. Hand mode pans over blocks. Two fingers pan and pinch
+  drag/edit behavior. The labeled pan lock also pans over blocks. Two fingers pan and pinch
   around their midpoint using the engine's real scale, limited to 50–250%.
-  Scroll bounds follow the existing editor. Navigation never writes VM code.
+  Small scripts can be centered with margins on all sides. Navigation never writes VM code.
 - A second finger before a block is grabbed converts the pending touch to
   navigation. During an actual grab it cannot reinterpret or prematurely
   finish the drag. Cancellation/rotation/backgrounding clears pending gestures
@@ -36,14 +37,13 @@ accuracy, project serialization, block drag and stack insertion, palette
 scrolling, interrupted gestures and repeated connections. Check navigation
 does not call script synchronization. Keep browser emulation, Simulator tests
 and physical acceptance distinct. No physical phone or board is available in
-this Windows task; no hardware is flashed or contacted.
+this cloud workspace; no hardware is flashed or contacted.
 
 The native Simulator CI must compile and run the app, retain the existing
 WebKit/native private-address validation test, and cover collapsing/restoring
-controls and a real pinch. Changes are committed and pushed on the existing
-feature branch, with remote SHA and exact-head CI verified before handoff.
+controls and a real pinch. Changes are committed and pushed on `main`. Check the CI results for that commit.
 
-Local [validation](../evidence/2026-11-01/iphone-touch/validation.json) and the
+Historical [validation](../evidence/2026-11-01/iphone-touch/validation.json) and the
 [six-size touch report](../evidence/2026-11-01/iphone-touch/touch.json) retain the
 tested overlay hashes. Captures show the [workspace](../evidence/2026-11-01/iphone-touch/375x667.png),
 [labeled menu](../evidence/2026-11-01/iphone-touch/menu.png),

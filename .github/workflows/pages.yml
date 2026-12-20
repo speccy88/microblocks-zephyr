@@ -59,6 +59,9 @@ jobs:
         run: |
           python -m pip install playwright==1.64.1
           python tests/mobile_web_smoke.py --site build-artifacts/pages --output build-artifacts/portal-browser --browser /usr/bin/google-chrome
+          python tests/simulator_smoke.py --site build-artifacts/pages --output build-artifacts/simulator --engine chromium --browser /usr/bin/google-chrome
+          python tests/mobile_pwa_smoke.py --site build-artifacts/pages --output build-artifacts/portal-browser/pwa --browser /usr/bin/google-chrome
+          python tests/mobile_controls_smoke.py --site build-artifacts/pages --output build-artifacts/portal-browser/controls --browser /usr/bin/google-chrome
           python tests/js_portal_smoke.py --site build-artifacts/pages --output build-artifacts/js-portal-browser --browser /usr/bin/google-chrome
           python tests/p2_peripherals_browser.py --site build-artifacts/pages --output build-artifacts/p2-peripherals-browser --browser /usr/bin/google-chrome
           python tests/p2_installer_browser.py --site build-artifacts/pages --output build-artifacts/p2-installer-browser --browser /usr/bin/google-chrome

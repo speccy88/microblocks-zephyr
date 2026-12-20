@@ -30,6 +30,7 @@ MicroBlocks-Zephyr main branch. Keep these notices with redistributed files.
 - Local packaging tools: MIT, see `licenses/LOCAL-MIT.txt`.
 
 Source headers and individual asset notices govern their respective files;
-the repository's root MPL notice does not replace third-party notices. This
-package does not contain a firmware image, GP WASM runtime or a new VM build.
-No release/publication or legal review is claimed by staging it locally.
+the repository's root MPL notice does not replace third-party notices. The
+Pages touch editor additionally bundles Boardie, a browser build of SmallVM
+430. Its source reference, reproducible build instructions and notices are
+in `simulator/README.md`. It does not install firmware on a physical device.

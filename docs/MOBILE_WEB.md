@@ -8,6 +8,9 @@ and the integration tests use SmallVM 430. GitHub Pages uses content hashes
 in script and stylesheet URLs to keep the editor and its overlays in sync
 during updates. Embedded HTTP servers retain their existing plain paths.
 Generated entry points omit the upstream service worker and usage reporting.
+Only the public touch editor registers the scoped offline worker described below.
+See [Touch workspace and offline simulation](TOUCH_WORKSPACE.md) for the
+current touch controls and simulator behavior.
 
 - Detect a touch/mobile device and offer the optimized editor. Provide an
   explicit desktop/touch choice and remember an explicit choice when storage
@@ -22,7 +25,7 @@ Generated entry points omit the upstream service worker and usage reporting.
   supported RLCD, Fruit Jam and XRP firmware. Use the real browser WebSocket
   API, its real Origin, readiness marker, bounded queues and existing compiler.
   Do not impersonate an iOS native bridge or automatically connect to a board.
-- GitHub Pages touch mode is available for editing. Its HTTPS origin cannot
+- GitHub Pages touch mode supports editing and local simulation. Its HTTPS origin cannot
   directly use the current plain-HTTP board endpoint or its exact board Origin.
   Offer the board's local website instead. Safari on iPhone has no Web Serial
   or Web Bluetooth path here. Propeller 2 stays desktop USB; P4 wireless stays
@@ -52,6 +55,46 @@ Acceptance:
    change repository/environment security, acquire credentials or overwrite a
    newer live version. Report any such blocker precisely. Verify the live
    entry points and retain screenshots if deployment succeeds.
+
+## Installing the touch editor on iPhone
+
+1. Open [the touch editor](https://speccy88.github.io/microblocks-zephyr/mobile/)
+   in Safari while online. The editor menu includes **Install the app** with
+   instructions and the current offline status.
+2. Choose **Share**, then **Add to Home Screen**. Enable **Open as Web App**
+   if shown, then tap **Add**. See [Apple’s instructions](https://support.apple.com/guide/iphone/iphea86e5236/ios).
+3. Open MicroBlocks from the Home Screen once while online so that the app
+   can prepare its own local copy. The editor, sample projects, translations,
+   libraries and simulator can then load without a network connection.
+
+The app opens the touch workspace in a standalone window. Safari and the
+installed app can have separate storage. Export an important project as a
+`.ubp` file before switching contexts or clearing browser data. The offline
+cache contains only application files and does not back up projects.
+
+### Offline build, updates and checks
+
+`tools/mobile_pwa.py` includes the launcher manifest and icons under
+`mobile/`. The app scope and start URL resolve relative to that manifest so
+a Pages repository prefix is preserved. The app ID retains the original
+published `/microblocks-zephyr/mobile/microblocks.html` identity. The icon source is
+`web/mobile/pwa/blocks.svg`. Export it as square 180, 192 and 512 pixel PNGs
+with Inkscape when changing the design.
+
+The worker downloads one gzip bundle, verifies its SHA-256 against the build
+index, and stores it in a versioned cache. Only exact static file paths under
+the touch editor are served. The worker leaves other URLs, device traffic and
+the desktop workspace alone. Board-hosted packages exclude the worker, offline
+bundle and virtual board. If service workers, storage or gzip decompression
+are unavailable, the editor remains usable online. A failed install leaves
+the previous worker in place. Close all touch editor tabs and the installed
+app, then reopen to activate a downloaded update without interrupting edits.
+
+`tests/mobile_pwa_smoke.py` uses a Pages-style nested path. It checks the
+installation sheet, shuts down the HTTP server, reopens the app, loads a
+sample project file and library, starts the virtual board and rejects a
+device URL. CI runs this test in Chromium and WebKit. Browser emulation
+does not establish installation or device behavior on a physical iPhone.
 
 ## Mobile usability follow-up - 2026-11-01
 

@@ -34,6 +34,14 @@ network is exported to separate hash-checked TFLite/ONNX assets. Dependencies
 remain optional; neither a Linux MCU dependency nor NPU/Yocto validation is
 implied. See the implementation's exact acceptance scope.
 
+The [touch editor](https://speccy88.github.io/microblocks-zephyr/mobile/)
+installs from Safari as a standalone web app. Choose **Try an example** in
+an empty workspace or open the [Boardie simulator](https://speccy88.github.io/microblocks-zephyr/mobile/?simulate=1)
+to test a program on a local SmallVM 430 without a board. The simulator
+supports its own display and buttons. It cannot validate physical I/O.
+See [installation and offline use](docs/MOBILE_WEB.md) and
+[touch controls](docs/TOUCH_WORKSPACE.md).
+
 The Pages root uses the real pure-JavaScript editor and offers the touch
 workspace on phones. The root immediately offers all eight board choices;
 each pairs its editor with an adjacent installation action in a separate tab.

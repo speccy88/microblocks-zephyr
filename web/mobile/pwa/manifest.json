@@ -1,0 +1,15 @@
+{
+  "id": "/microblocks-zephyr/mobile/microblocks.html",
+  "name": "MicroBlocks Zephyr",
+  "short_name": "MicroBlocks",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fbff",
+  "theme_color": "#16233b",
+  "icons": [
+    {"src": "icons/blocks-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/blocks-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/blocks-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

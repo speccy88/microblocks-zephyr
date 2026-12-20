@@ -52,6 +52,7 @@ jobs:
         run: |
           python -m pip install playwright==1.64.1
           python tests/mobile_web_smoke.py --site build-artifacts/site --output build-artifacts/browser --browser /usr/bin/google-chrome
+          python tests/mobile_pwa_smoke.py --site build-artifacts/site --output build-artifacts/browser/pwa --browser /usr/bin/google-chrome
           python tests/js_portal_smoke.py --site build-artifacts/site --output build-artifacts/js-portal --browser /usr/bin/google-chrome
           python tests/p2_installer_browser.py --site build-artifacts/site --output build-artifacts/p2-installer --browser /usr/bin/google-chrome
           python tests/mobile_touch_smoke.py --editor build-artifacts/site/mobile --output build-artifacts/touch --browser /usr/bin/google-chrome
@@ -123,8 +124,12 @@ jobs:
           MOBILE_EDITOR_SOURCE: ${{ github.workspace }}/build-artifacts/site/js-preview/waveshare
           MOBILE_SITE: ${{ github.workspace }}/build-artifacts/site
         run: python -m unittest discover -s tests -p test_mobile_web.py -v
-      - name: Exercise the unchanged WebKit mobile and desktop interface checks
-        run: python tests/mobile_web_smoke.py --site build-artifacts/site --output build-artifacts/webkit --engine webkit
+      - name: Exercise WebKit mobile, offline and desktop interfaces
+        run: |
+          python tests/mobile_web_smoke.py --site build-artifacts/site --output build-artifacts/webkit --engine webkit
+          python tests/mobile_pwa_smoke.py --site build-artifacts/site --output build-artifacts/webkit/pwa --engine webkit
+          python tests/mobile_controls_smoke.py --site build-artifacts/site --output build-artifacts/webkit/controls --engine webkit
+          python tests/simulator_smoke.py --site build-artifacts/site --output build-artifacts/webkit/simulator --engine webkit
       - uses: actions/upload-artifact@v4
         if: always()
         with:

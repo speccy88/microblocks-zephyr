@@ -35,6 +35,28 @@ def main():
             context.on('page', lambda page: page.on('websocket', lambda socket: sockets.append(socket.url)))
             launcher = context.new_page()
             launcher.goto(base)
+            assert launcher.get_by_role('link', name='Simulator', exact=True).get_attribute('href') == 'mobile/index.html?simulate=1'
+            assert launcher.locator('#ios-install').is_hidden()
+            # Exercise iOS-specific guidance and localized, touch-sized links.
+            # This is Chromium with an iPhone user agent, not physical Safari.
+            phone = browser.new_context(viewport={'width':320,'height':667}, is_mobile=True,
+                                        has_touch=True, locale='fr-CA', user_agent=pw.devices['iPhone 13']['user_agent'])
+            french = phone.new_page()
+            french.on('pageerror', lambda error: errors.append(str(error)))
+            french.goto(base)
+            assert french.locator('html').get_attribute('lang') == 'fr'
+            assert french.locator('#ios-install').is_visible()
+            assert french.get_by_role('link', name='Éditeur tactile', exact=True).is_visible()
+            simulator = french.get_by_role('link', name='Simulateur', exact=True)
+            assert simulator.get_attribute('href') == 'mobile/index.html?simulate=1'
+            assert simulator.get_attribute('target') == '_blank' and 'noopener' in simulator.get_attribute('rel')
+            assert french.get_by_role('link', name='Ouvrir l’éditeur pour Adafruit Fruit Jam').is_visible()
+            assert french.locator('a').evaluate_all('''links => links.every(link => {
+                const r = link.getBoundingClientRect();
+                return r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= innerWidth;
+            })''')
+            french.screenshot(path=str(a.output/'launcher-fr-CA.png'))
+            phone.close()
             choices = ['fruit-jam','waveshare','esp32p4','propeller2','xrp-rp2350','raspberry-pi5','microduck','unoq']
             assert launcher.locator('.board-choice').count() == len(choices)
             assert launcher.locator('iframe, select, .intro, .connections, .projects-note, footer').count() == 0
@@ -193,6 +215,7 @@ def main():
             assert not sockets, sockets
             assert not any('gp_wasm' in url for url in requests)
             result = {'default_editor':'javascript', 'targets':visited, 'eight_immediate_choices':True,
+                'simulator_link':True, 'french_iphone_launcher_emulation':True,
                 'separate_editor_tabs':True, 'opener_isolated':True, 'no_embedded_editor':True,
                 'intro_connection_project_sections_removed':True, 'rabbit_logo_removed':True,
                 'p2':p2_checks, 'removed_gp_urls':removed, 'automatic_sockets':sockets,
