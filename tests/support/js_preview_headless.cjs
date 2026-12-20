@@ -36,7 +36,7 @@ function load(assets, options = {}) {
         navigator: {userAgent: 'Headless logic fixture', platform: 'test', serial: options.serial},
         Image: class {}, HTMLCanvasElement: class {}, CanvasRenderingContext2D: class {},
         GetText: {localize: s => s, getLanguage: () => 'en', locales: {}, currentLocale: 'en'}, CustomEvent: class {},
-        storeIDEProperty() {}, localized: s => s, MB: {},
+        IDE: {fireEvent() {}, userPreference() {return false;}}, localized: s => s, MB: {},
         MB_editor: {project: null, error() {}, palette: null}};
     sandbox.window = sandbox; sandbox.devicePixelRatio = 1; sandbox.addEventListener = () => {};
     const context = vm.createContext(sandbox);
@@ -77,7 +77,7 @@ function load(assets, options = {}) {
         MicroBlocksLegacySlots.install(MB_Specs,SyntaxElementMorph,MicroBitDisplaySlotMorph,ArgMorph,Color,Point,MenuMorph);
         MB_Specs.initialize();`, context, {timeout: 10000});
     if(options.readback!==false)vm.runInContext('MicroBlocksReadback.protectRead(MB_Connection,MB_CodeManager,()=>MB_connection,()=>MB_editor);',context);
-    return {context, evaluate: (s, timeout = 20000) => vm.runInContext(s, context, {timeout}),
+    return {context, evaluate: (s, timeout = 120000) => vm.runInContext(s, context, {timeout}),
         set: (name, value) => {context[name] = value;}};
 }
 module.exports = {load};

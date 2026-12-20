@@ -208,10 +208,10 @@ def main():
                 # Sheet repeatedly restores the hidden Morphic keyboard delegate.
                 for _ in range(2):
                     page.get_by_role('button', name='Connect board', exact=True).click()
-                    assert page.evaluate('GP.delegateKeyboardEvents')
+                    assert page.evaluate('MB.delegateKeyboardEvents')
                     assert page.locator('#iphone-open').is_disabled()
                     page.get_by_role('button', name='Close connection sheet', exact=True).click()
-                    page.wait_for_function('!GP.delegateKeyboardEvents')
+                    page.wait_for_function('!MB.delegateKeyboardEvents')
                 before = script_state(page)
                 page.evaluate('''() => {
                     window.viewSyncs = 0;

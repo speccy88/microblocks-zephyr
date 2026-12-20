@@ -9,6 +9,7 @@ import re
 from mobile_editor_source import MANIFEST, ROOT, read_editor
 from js_editor_shared_assets import assets as shared_assets, SCRIPTS as SHARED_SCRIPTS
 from editor_branding import plain_wordmark
+from package_js_editor import ANCHOR, REDIRECT
 
 BOARDS = {'waveshare': 'rlcd', 'fruit-jam': 'fruit-jam', 'xrp-rp2350': 'xrp'}
 
@@ -26,16 +27,15 @@ def mobile_files(source, runtime='pages', board=None, desktop='../?layout=deskto
     # matching UI bytes even when a returning browser has the prior release.
     # Board URLs stay unchanged for the embedded HTTP parsers.
     def resource_url(name):
-        return name + ('?v=' + hashlib.sha256(overlays[name]).hexdigest()[:16] if runtime == 'pages' and name in overlays else '')
+        data = overlays[name] if name in overlays else files[name]
+        return name + ('?v=' + hashlib.sha256(data).hexdigest()[:16] if runtime == 'pages' else '')
     html = plain_wordmark(files['purejs.html'].decode('utf-8'))
-    redirect = "if (location.protocol === 'http:') { location.protocol = 'https:'; }"
-    anchor = '\t\t<!-- IDE -->\n\t\t<script type="text/javascript" src="ui/ide.js"></script>'
-    if html.count(redirect) != 1 or html.count(anchor) != 1 or html.count('window.onload = function () {') != 1:
+    if html.count(REDIRECT) != 1 or html.count(ANCHOR) != 1 or html.count('window.onload = function () {') != 1:
         raise ValueError('Review changed pinned mobile startup anchors')
-    html = html.replace(redirect, '/* Same-origin board HTTP is intentional; browser transport enforces its scope. */')
+    html = html.replace(REDIRECT, '/* Same-origin board HTTP is intentional; browser transport enforces its scope. */')
     html = html.replace('window.onload = function () {', 'window.microblocksMobileStart = function () {')
-    html = html.replace(anchor, '\n'.join('<script src="' + name + '"></script>' for name in
-        [*SHARED_SCRIPTS, 'iphone-transport.js', 'mobile-browser.js', 'iphone-gestures.js', 'iphone-bootstrap.js', 'mobile-entry.js']) + '\n' + anchor)
+    html = html.replace(ANCHOR, '\n'.join('<script src="' + name + '"></script>' for name in
+        [*SHARED_SCRIPTS, 'iphone-transport.js', 'mobile-browser.js', 'iphone-gestures.js', 'iphone-bootstrap.js', 'mobile-entry.js']) + '\n' + ANCHOR)
     viewport = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'
     if html.count(viewport) != 1:
         raise ValueError('Review changed viewport')
@@ -43,8 +43,8 @@ def mobile_files(source, runtime='pages', board=None, desktop='../?layout=deskto
     if runtime == 'board':
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="/mobile/">')
     html = html.replace('</head>', '<link rel="stylesheet" href="iphone.css">\n<link rel="stylesheet" href="mobile-entry.css">\n</head>')
-    for name in ['iphone.css', 'mobile-entry.css']:
-        html = html.replace('href="'+name+'"', 'href="'+resource_url(name)+'"')
+    html = re.sub(r'(<link\b[^>]*rel="stylesheet"[^>]*?\bhref=")([^"]+)"',
+                  lambda m: m[1] + resource_url(m[2]) + '"', html)
     # Execute blocking scripts, then deferred scripts, exactly as the pinned
     # document does. One script/CSS request at a time fits the board servers.
     blocking, deferred = [], []

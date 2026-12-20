@@ -12,7 +12,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-COMMIT = '2071df569623ba9cdcd6f8106b61796e047df38b'
+COMMIT = 'b8b0b5ab18e74a36ae76962f0eb43ca30d644325'
 
 
 def main():
@@ -26,7 +26,7 @@ def main():
     parent = repo / 'build-artifacts/linux-arm64-memory'
     parent.mkdir(parents=True, exist_ok=True)
     headers = {name: subprocess.check_output(['git', '-C', str(args.source.resolve()), 'show', COMMIT + ':vm/' + name])
-               for name in ['interp.h', 'boardHooks.h']}
+               for name in ['interp.h', 'boardHooks.h', 'boardDefs.h']}
     with tempfile.TemporaryDirectory(dir=parent) as directory:
         work = Path(directory)
         for name, content in headers.items():

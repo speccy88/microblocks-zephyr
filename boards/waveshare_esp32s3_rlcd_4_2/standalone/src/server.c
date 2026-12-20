@@ -7,6 +7,7 @@
 #include <string.h>
 #include <strings.h>
 #include <stdio.h>
+#include "vm/version.h"
 
 static uint16_t port = 80;
 HTTP_SERVICE_DEFINE(mb_http, NULL, &port, 12, 12, NULL, NULL, NULL);
@@ -152,10 +153,10 @@ static int status_handler(struct http_client_ctx *client, enum http_transaction_
     static char json[512];
     struct mb_transport_diagnostics ws;
     mb_transport_diagnostics_get(&ws);
-    snprintf(json, sizeof(json), "{\"board\":\"Waveshare ESP32-S3-RLCD-4.2\",\"vm\":417,\"ide\":\"2.5.8\",\"saved_generation\":%u,"
+    snprintf(json, sizeof(json), "{\"board\":\"Waveshare ESP32-S3-RLCD-4.2\",\"vm\":%s,\"ide\":\"2.5.8\",\"saved_generation\":%u,"
         "\"websocket\":{\"sessions\":%u,\"rx_errors\":%u,\"tx_errors\":%u,\"queue_timeouts\":%u,\"last_error\":%d},"
         "\"assets\":{\"chunk_bytes\":%u,\"completed\":%u,\"aborted\":%u}}",
-        mb_store_generation(), ws.sessions, ws.rx_errors, ws.tx_errors, ws.queue_timeouts, ws.last_error,
+        &VM_VERSION[1], mb_store_generation(), ws.sessions, ws.rx_errors, ws.tx_errors, ws.queue_timeouts, ws.last_error,
         ASSET_CHUNK_BYTES, (unsigned)atomic_get(&asset_completed), (unsigned)atomic_get(&asset_aborted));
     response->body=(const uint8_t *)json;response->body_len=strlen(json);response->final_chunk=true;
     return 0;

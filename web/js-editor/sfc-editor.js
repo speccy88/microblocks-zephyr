@@ -88,7 +88,8 @@
         const scripts=project.allScripts().filter(b=>b&&!b.isFunctionDefinition());
         if(workers && scripts.length+workers>10)fail('worker and script admission exceeds ten VM task entries');
         if(userVars.length+impl.variableNames.length>128)fail('project exceeds 128 shared variables');
-        if(userFunctions.length+impl.functions.length+scripts.length>256)fail('project exceeds 256 VM code chunks');
+        // SmallVM accepts IDs 0..254. The uploader decides which library functions are reachable.
+        if(project.main.functions.length+impl.functions.length+scripts.length>255)fail('project exceeds 255 VM code chunks');
         if(impl.functions.length)project.libraries.set(moduleName,impl);else project.libraries.delete(moduleName);
         // Recycle deleted indices together, before compilation or variable-name writes.
         const all=project.allVariableNames();
@@ -96,10 +97,10 @@
         const state={fingerprint,entries,graphs,plans};states.set(project,state);clearLive();return state;
     }
     const assign=MB_CodeManager.prototype.assignFunctionIDs;
-    MB_CodeManager.prototype.assignFunctionIDs=function(){
+    MB_CodeManager.prototype.assignFunctionIDs=function(unusedFuncs){
         let state;
         if(this.project&&!this.sfcPreparing){this.sfcPreparing=true;try{state=prepare(this.project);}finally{this.sfcPreparing=false;}}
-        const result=assign.call(this);
+        const result=assign.call(this,unusedFuncs);
         if(state&&this.sfcGeneration!==state){
             // The normal uploader skips hidden, unchanged library functions.
             // Regenerated actions must participate in its source/CRC comparison.
@@ -136,10 +137,12 @@
         if(cmd.selector.startsWith('sfc'))fail('flow block outside a complete SFC sequence');
         return emit.call(this,cmd);
     };
-    function preflight(manager){
+    function preflight(manager,paletteBlock){
         const state=prepare(manager.project);if(!state.graphs.length)return state;
-        manager.assignFunctionIDs();
-        const unused=new Set(manager.project.unusedFunctions());
+        // Keep the same reachability decision as the 3.0 uploader, including palette calls.
+        const unusedFuncs=manager.unusedFuncsInSync||manager.project.unusedFunctions(paletteBlock);
+        manager.assignFunctionIDs(unusedFuncs);
+        const unused=new Set(unusedFuncs);
         for(const item of [...manager.project.allFunctions().filter(f=>!unused.has(f.functionName)),...manager.project.allScripts().filter(b=>b&&!b.isFunctionDefinition())]){
             // Inspect the real result, before upstream's oversize-error stub.
             const bytes=manager.compiledBytesFor(item),length=1+Math.ceil(bytes.length/4)*4;
@@ -148,7 +151,7 @@
         return state;
     }
     const save=MB_CodeManager.prototype.saveAllChunksNow;
-    MB_CodeManager.prototype.saveAllChunksNow=async function(...args){preflight(this);return save.apply(this,args);};
+    MB_CodeManager.prototype.saveAllChunksNow=async function(...args){preflight(this,args[1]);return save.apply(this,args);};
     const run=MB_CodeManager.prototype.runChunk;
     MB_CodeManager.prototype.runChunk=function(id){preflight(this);return run.call(this,id);};
     const evaluate=MB_CodeManager.prototype.evalOnBoard;

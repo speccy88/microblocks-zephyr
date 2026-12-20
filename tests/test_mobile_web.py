@@ -23,7 +23,12 @@ class MobileSourceTests(unittest.TestCase):
         cache = Path(os.environ['MOBILE_EDITOR_SOURCE'])
         pages, _ = mobile_files(cache)
         board_files, _ = mobile_files(cache, runtime='board', board='waveshare')
-        for name in ['iphone-bootstrap.js','iphone-gestures.js','iphone.css','mobile-load.js','mobile-browser.js']:
+        for bundle in (pages, board_files):
+            self.assertNotIn(b'serviceWorker.register', bundle['index.html'])
+            self.assertNotIn(b'MB_editor.logUsage()', bundle['index.html'])
+            self.assertEqual(bundle['versions'].splitlines(), [b'IDE 3.0.5-pilot', b'VM 430'])
+        for name in ['iphone-bootstrap.js','iphone-gestures.js','iphone.css','mobile-load.js','mobile-browser.js',
+                     'engine/mb-editor.js', 'lib/webUSBSerial.js', 'styles/components/_ide.css']:
             version = hashlib.sha256(pages[name]).hexdigest()[:16]
             self.assertIn(name+'?v='+version, pages['index.html'].decode())
             self.assertNotIn(name+'?v=', board_files['index.html'].decode())

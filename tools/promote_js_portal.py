@@ -9,10 +9,10 @@ import re
 from add_js_preview import files
 from js_editor_shared_assets import assets as shared_assets, target_assets, SCRIPTS as SHARED_SCRIPTS
 from editor_branding import plain_wordmark
+from refresh_js_profiles import PROFILES
 from board_installation_pages import load_catalog, render_launcher, guide_assets
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILES = ['fruit-jam', 'waveshare', 'esp32p4', 'propeller2', 'xrp-rp2350', 'raspberry-pi5', 'microduck', 'unoq']
 
 
 def promote(site):
@@ -31,7 +31,7 @@ def promote(site):
     overlay_tags = '\n'.join('<script src="' + name + '?v=' + hashlib.sha256(overlays[name]).hexdigest()[:16] + '"></script>' for name in SHARED_SCRIPTS) + '\n'
     inputs = []
     # Validate every input before writing. The archive is independently verified
-    # by prepare_mobile_editor/add_js_preview; verify its engine again here.
+    # by prepare_mobile_editor; verify its engine again here.
     for name in PROFILES:
         folder = site / 'js-preview' / name
         profile = json.loads((folder / 'target-profile.json').read_text())
@@ -101,6 +101,7 @@ def promote(site):
         if local_target:
             raw = (folder / 'target-profile.json').read_bytes()
             receipt['files']['target-profile.json'] = {'bytes':len(raw), 'sha256':hashlib.sha256(raw).hexdigest()}
+        receipt['target'] = json.loads((folder / 'target-profile.json').read_bytes())
         receipt['main_portal_parent_hook'] = True
         receipt['native_sfc_javascript'] = True
         receipt['connected_board_project_readback'] = True

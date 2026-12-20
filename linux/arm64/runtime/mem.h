@@ -37,6 +37,7 @@ typedef uint32_t OBJ;
 #define falseObj ((OBJ)0)
 #define trueObj ((OBJ)4)
 #define isBoolean(obj) (((obj) == falseObj) || ((obj) == trueObj))
+#define bothInts(a, b) ((((OBJ)(a) & (OBJ)(b)) & 1u) != 0)
 #define isInt(obj) (((OBJ)(obj) & 1u) != 0)
 /* Shift unsigned to avoid undefined behavior for negative integers. Decode
  * signed31 without relying on implementation-defined right shift of negatives. */

@@ -1,14 +1,18 @@
 # Linux ARM64 acceptance contract
 
 This is a native Linux port, independent of Zephyr and of Raspberry Pi GPIO.
-The initial executable must use the official v417 bytecode and IDE protocol,
+The executable must use the v430 bytecode and IDE protocol,
 headless scheduling, a local PTY, and a persistent program directory. A future
 network bridge must default to loopback. HTTPS Pages must never silently connect
 to an insecure LAN WebSocket.
 
-Source: SmallVM `2071df569623ba9cdcd6f8106b61796e047df38b` (v417), using the
-existing file hashes in `dependencies/smallvm-v417.json`. The audited mirror is
-`speccy88/uno-q-microblocks` at `70690291ac44a5c3a50dce572ee0c29ba99dc57f`.
+The source for v430 is the [SmallVM snapshot](https://github.com/djzrs/smallvm-frok/tree/b8b0b5ab18e74a36ae76962f0eb43ca30d644325)
+pinned by `dependencies/smallvm-v430.json`. The Linux adapter must preserve
+32-bit VM objects on LP64 and primitive set 22 for existing MicroDuck programs.
+This headless port does not provide a Jacdac bus. The upgrade must pass real
+native PTY, persisted-code and moving-GC tests including sanitizer checks.
+Previous v417 evidence describes that build only. No device installation,
+automatic migration of running services or new hardware support is implied.
 MPL-2.0 applies to SmallVM and modifications to its files.
 
 Acceptance requires native AArch64 compilation, arithmetic, variables/lists,

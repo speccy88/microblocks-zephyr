@@ -1,23 +1,21 @@
 # Touch editor on the website and board servers
 
-## Contract — 2026-11-01
+## Editor version and browser behavior
 
-Start from deployed main `622c0c09fd0ad942f34048806629c0dd7a62c045`.
-Preserve its frozen GP baseline, isolated Linux previews, reviewed JS preview,
-and deployment workflow. Reuse the touch UI from iPhone implementation
-`e10a5ee90bd2f5b04b6bc9245d806764c3df2483` and official JS editor pin
-`5564b1e42d6790360450ebf11c9eb33a1c6877f2`; do not merge unrelated staging/SFC work.
-
-Behavior:
+The mobile package uses the [MicroBlocks 3.0.5 pilot](MICROBLOCKS_3_0_5.md)
+and the shared iPhone touch controls. The editor reads the local version file
+and the integration tests use SmallVM 430. GitHub Pages uses content hashes
+in script and stylesheet URLs to keep the editor and its overlays in sync
+during updates. Embedded HTTP servers retain their existing plain paths.
+Generated entry points omit the upstream service worker and usage reporting.
 
 - Detect a touch/mobile device and offer the optimized editor. Provide an
   explicit desktop/touch choice and remember an explicit choice when storage
   is available. Desktop visitors retain their normal editor. Mode changes
   protect unsaved work and do not overwrite existing GP project storage.
-- Publish a self-contained `mobile/` subtree. Keep every existing GP/editor
-  asset and JS preview unchanged; only the main landing document receives the
-  mobile offer. Do not load the large GP iframe before a mobile visitor chooses
-  desktop mode. Keep all runtime editor assets local, with no CDN dependency.
+- Publish a self-contained `mobile/` subtree alongside the JavaScript desktop
+  profiles. Adding mobile support changes the landing document and preserves
+  the existing desktop files. All startup assets are local.
 - Retain the 44-pixel targets, collapsible controls, anchored 50–250% pinch,
   panning, block dragging and insertion of the tested touch UI.
 - Board-hosted touch mode can explicitly open the same-origin `/ws/vm` on
@@ -83,13 +81,20 @@ does not establish physical iPhone frame rate or Safari device behavior.
 
 ## Build and use
 
-The shared source is `web/js-editor/iphone-*`; `web/mobile/` adds the explicit
-browser transport, local loading and layout choice. The immutable official
-engine remains byte-for-byte unchanged. Prepare the reviewed cache once:
+The touch controls live in `web/js-editor/iphone-*`. The `web/mobile/` directory
+adds browser transport, local loading and layout choice. Prepare the source
+cache in a new output directory. The build checks the Git snapshot and the
+official release scripts against [the editor manifest](../dependencies/editor-js.json).
 
 ```sh
 python tools/prepare_mobile_editor.py --archive build-artifacts/reviewed.zip --output build-artifacts/mobile-source --fetch
 ```
+
+For offline builds, replace `--fetch` with `--upstream /path/to/smallvm-git`.
+The [iPhone build instructions](IPHONE_APP.md#build-on-macos) show how to
+fetch the pinned Git object. The archive is read only in `--full-site` mode.
+That mode also verifies the historical ZIP to recover the desktop board
+overlays. With `--fetch` it downloads the ZIP when missing.
 
 For board firmware, either place that verified cache at
 `IDE_SOURCE_DIR/mobile-editor`, or add
@@ -104,20 +109,32 @@ Private browsing may prevent remembering a choice, so the explicit URLs work
 without local storage. Editors keep their own project stores; export/import a
 project to carry work between them. Cancelling a switch keeps the current work.
 
-For Pages, the existing `pages.yml` builds its same frozen GP and reviewed JS
-previews, then runs `tools/add_mobile_web.py`. The compositor refuses to alter
-any previous asset except the root landing document. `/mobile/index.html` works
-directly; the root offers it on mobile. `?layout=desktop` preserves the usual
-desktop portal, with a visible touch-mode switch. Unsupported P2, P4 and Linux
-targets retain explicit guidance instead of opening an unrelated board link.
+For GitHub Pages, the workflow composes all eight JavaScript profiles before
+adding the mobile files. Use the following commands to inspect a local build.
 
-Board packages add 571 files and about 2.75 MB compressed, for about 6.26 MB
-total. Generated descriptors rise to roughly 720. These are asset verification
-results, **not compiled firmware** or a final RAM/flash linker result. The
-existing 2 KiB streaming limits and WebSocket Origin rules are unchanged.
-The Fruit Jam root route change and optional CMake arguments are explicitly
-recorded in `evidence/mobile-web-firmware-uncompiled.json`; historical compiled
-evidence is preserved rather than relabelled as current validation.
+```sh
+python3 tools/prepare_mobile_editor.py --archive build-artifacts/reviewed.zip --output build-artifacts/site --full-site --fetch
+python3 tools/promote_js_portal.py --site build-artifacts/site
+python3 tools/add_mobile_web.py --site build-artifacts/site
+```
+
+The mobile route is `/mobile/index.html`. The landing page offers a layout
+choice, and `?layout=desktop` opens the desktop portal. P2, P4 and Linux
+profiles retain their own connection guidance.
+
+Reproduce the asset sizes for RLCD, Fruit Jam and XRP with the verified
+mobile cache. The report lists compressed sizes and HTTP descriptor counts.
+
+```sh
+python3 tools/check_mobile_board_packages.py --source build-artifacts/ide-source --mobile-source build-artifacts/mobile-source --output build-artifacts/board-packages --fetch
+```
+
+The December 20 cloud check for 3.0.5 added 605 files per board and about
+2.98 MB of compressed touch assets. Each combined package used about 6.49 MB
+for the desktop and touch files, with 752 to 754 HTTP descriptors. Board
+firmware was **not compiled** for this check. Final flash and RAM usage require
+a firmware build. The 2 KiB streaming limits and WebSocket Origin checks remain
+in place.
 
 ## Publication gate
 
@@ -137,14 +154,11 @@ workflow can publish it. Recheck the live/default source before doing so; do not
 replace a newer release. Board firmware still needs a separate build and
 explicit authorization before any installation.
 
-## Native browser protocol fixture
+## Browser and native VM test
 
-`prepare_mobile_vm_test.py` uses the approved Linux source pin without modifying
-that checkout. The normal editor sends v417 `deleteAllCodeMsg`, whose runtime
-cleanup calls `primMBDisplayOff(0, NULL)` outside a task. The pinned headless
-display stub treated that housekeeping call as a hardware failure and left the
-global error for the next real script. The fixture permits only that absent
-display cleanup. Explicit display calls still fail; the native self-test checks
-both paths. The overlay is hash-guarded and recorded in its source/build
-manifests. Arithmetic, compilation, CRCs, task execution and WebSocket traffic
-remain real. This does not update a Linux release or claim board hardware works.
+`tools/prepare_mobile_vm_test.py` builds the pinned Linux VM with its
+existing headless display cleanup. A `deleteAllCodeMsg` operation may call
+`primMBDisplayOff(0, NULL)` outside a task. Explicit display operations
+remain unsupported on the headless target. The test uses the actual browser
+compiler, WebSocket and VM to execute an arithmetic block, check the uploaded
+CRC and reconnect. Physical board testing remains separate.

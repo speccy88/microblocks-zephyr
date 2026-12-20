@@ -97,6 +97,9 @@
             for (const name of Object.keys(patterns)) menu.addItem(name, () => { this.setContents(preset(name)); this.scriptChanged(); });
             return menu;
         };
+        // 3.0 maps unknown slot names to %any before labelPart runs. Keep
+        // legacy matrix inputs editable when opening an existing project.
+        if (!Specs.slotTypes.includes('unoqMatrix')) Specs.slotTypes = [...Specs.slotTypes, 'unoqMatrix'];
         const labelPart = Syntax.prototype.labelPart;
         Syntax.prototype.labelPart = function (spec) { return spec === '%unoqMatrix' ? new UnoQMatrixSlotMorph() : labelPart.call(this, spec); };
         const blockForSpec = Specs.blockForSpec;

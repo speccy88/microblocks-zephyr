@@ -1,5 +1,12 @@
 # Linux ARM64 SmallVM: current status
 
+The current source build uses **SmallVM v430** with IDE 3.0.5-pilot.
+The [pinned source manifest](../../dependencies/smallvm-v430.json) identifies
+the GitHub import and each upstream file hash. MicroDuck retains primitive
+set 22 on this target. Jacdac is unavailable on headless Linux.
+The [hardware record](hardware.json) and prior Pi results below refer to v417.
+Revalidate the new build on AArch64 before releasing a Pi package.
+
 For a complete Raspberry Pi 5 setup, see the [source installer](../../docs/PI5_INSTALLER.md).
 It includes the editor and isolated Python/Blinka; the older binary-only release
 installer documented below still requires a separately published package.
@@ -9,7 +16,9 @@ accepts explicitly configured origins through a loopback backend. The shared
 runtime, browser package and source/native update tests retain the LAN origin
 and the installation's own tailnet scope; no operator IP is a compiled default.
 
-The later [typed health checkpoint](../microduck/TYPED_READINGS.md) adds two pure
+## Historical Raspberry Pi 5 tests on v417
+
+The [typed health checkpoint](../microduck/TYPED_READINGS.md) adds two pure
 snapshot-conversion primitives and library0.2. Ordinary and sanitizer Pi binaries
 each pass all eighteen MicroDuck feature tests (simulated robot services), with
 181 required Linux tests passing. See [typed evidence](../microduck/tests/typed-validation.json).
@@ -18,7 +27,7 @@ Graphical execution of the updated typed example remains unverified because the
 native Edge-control approval timed out. Earlier graphical evidence below covers
 the earlier prototype. No physical MicroDuck or published release is claimed.
 
-The native headless SmallVM v417 now builds and executes on the test Raspberry Pi
+The native headless SmallVM v417 was built and tested on the test Raspberry Pi
 5, Debian 13.4, AArch64, GCC 14.2. Both ASan/UBSan and ordinary ARMv8-A builds
 pass real interpreter/PTY tests: arithmetic, variables, start/stop, live edits,
 fragmented uploads, compaction, process restart/autostart, acknowledged-write
@@ -38,7 +47,9 @@ See [SPEC.md](SPEC.md), [hardware.json](hardware.json) and the evidence in
 [tests](tests/) for the acceptance boundary. CPU/RAM readings are short bounded
 idle samples, not performance benchmarks.
 
-The guarded installer accepts a separately built and tested candidate package:
+## Installing a reviewed ARM64 binary package
+
+The guarded installer accepts a separately built and tested candidate package.
 
 ```sh
 bash scripts/install-smallvm-linux-arm64.sh --version RELEASE_TAG --sha256 ARCHIVE_SHA256
@@ -63,7 +74,7 @@ requires the candidate executable to pass `--self-test` before replacing the
 active launcher. That release CLI is part of this port's acceptance contract;
 the existing upstream executable must not be assumed to implement it.
 
-Builds target baseline ARMv8-A without Pi 5-only optimization. The current
+Builds target baseline ARMv8-A without Pi 5-only optimization. The previously tested
 ordinary Pi binary links only libc and requires glibc 2.34 or newer according to
 its ELF version metadata; it ran on glibc 2.41. Older distribution compatibility
 and other ARM64 boards have not been tested. A reproducible
@@ -80,11 +91,14 @@ fixed. Packaging tests use fake non-executable ELF headers and establish only
 the packaging contract. Corresponding port source/build recipe and physical Pi
 evidence remain required for a release.
 
-Build from the exact upstream Git revision (Linux):
+## Building from the pinned Git snapshot on Linux
 
 ```sh
-python3 linux/arm64/build.py --upstream /path/to/smallvm-git --output build-artifacts/linux-native --test
+git init build-artifacts/smallvm-source
+git -C build-artifacts/smallvm-source fetch --depth 1 https://github.com/djzrs/smallvm-frok.git b8b0b5ab18e74a36ae76962f0eb43ca30d644325
+python3 linux/arm64/build.py --upstream build-artifacts/smallvm-source --output build-artifacts/linux-native --test
 # Add --sanitize for ASan/UBSan, or --source-only to prepare on Windows.
+python3 tests/linux_arm64_protocol.py --binary build-artifacts/linux-native/smallvm
 build-artifacts/linux-native/smallvm --data-dir /absolute/private/programs
 ```
 

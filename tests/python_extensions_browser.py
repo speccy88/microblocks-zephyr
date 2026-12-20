@@ -23,15 +23,13 @@ def run(url,output,browser_path,physical_pi=False):
             assert not page.evaluate('MB_editor.project.hasUserCode()'),'empty editor must stay empty'
             print('PASS empty editor and Python palette loaded',flush=True)
             page.get_by_role('button',name='Connect local VM',exact=True).click()
-            page.wait_for_function('() => MB_connection.connectedToBoard()&&MB_connection.vmVersion===417')
-            # Acknowledge the real upstream 421-vs-417 notice. Do not falsify
-            # the VM version or silently install firmware to dismiss it.
-            page.get_by_text('Ok',exact=True).click()
-            print('PASS real VM 417 connection and version notice',flush=True)
+            page.wait_for_function('() => MB_connection.connectedToBoard()&&MB_connection.vmVersion===430')
+            page.wait_for_function('() => MB_editor.latestVmVersion===430')
+            print('PASS real VM 430 connection with matching editor',flush=True)
             page.evaluate('''() => {window.sqlValues={};window.sqlReads=0;window.actualResults=[];
                 const handle=MB_connection.handleMessage.bind(MB_connection);
                 MB_connection.handleMessage=m=>{if(m[1]===21)sqlValues[m[2]]={value:MB_connection.returnedValue(m),read:++sqlReads};return handle(m)};
-                const show=MB_editor.showResult.bind(MB_editor);MB_editor.showResult=(id,v)=>{actualResults.push(v);show(id,v)};}''')
+                const show=MB_editor.showResult.bind(MB_editor);MB_editor.showResult=(id,v,...args)=>{actualResults.push(v);return show(id,v,...args)};}''')
             source=(ROOT/'linux/extensions/examples/sqlite.ubp').read_text()
             page.evaluate('text=>{window.sqliteOpen=MB_editor.openProjectFromString(text,"SQLite readings.ubp");window.sqliteOpened=false;sqliteOpen.then(()=>{sqliteOpened=true});}',source)
             for _ in range(100):
@@ -40,7 +38,7 @@ def run(url,output,browser_path,physical_pi=False):
                 page.wait_for_timeout(100)
             assert page.evaluate('sqliteOpened'),'normal project replacement must complete'
             print('PASS ordinary SQLite project opened',flush=True)
-            page.evaluate('''() => {MB_editor.setBlockScalePercent(80);MB_editor.selectCategory('cat;Data');
+            page.evaluate('''async () => {await MB_editor.setBlockScalePercent(80);MB_editor.selectCategory('cat;Data');
                 window.domainBlocks=MB_editor.palette.contents.children.filter(b=>b instanceof BlockMorph&&MicroBlocksPythonBlocks.selectors.includes(b.selector));
                 MB_editor.updateProject();window.sqlScript=MB_editor.project.allScripts()[0];
                 window.sqlInsert=sqlScript.allBlocks().find(b=>b.selector==='sqliteExecute'&&b.inputs()[0].evaluate().startsWith('INSERT'));}''')
@@ -91,7 +89,7 @@ def run(url,output,browser_path,physical_pi=False):
             page.screenshot(path=str(output/'sql-error-message.png'))
             page.evaluate('MB_connection.disconnect()')
             assert not errors,errors
-            report={'status':'PASS','actual_js_compiler':True,'actual_smallvm':417,'actual_python_sqlite':True,
+            report={'status':'PASS','actual_js_compiler':True,'actual_smallvm':430,'actual_python_sqlite':True,
                 'physical_pi':physical_pi,'physical_iphone':False,'domain_palette':page.evaluate('domainBlocks.map(b=>b.selector)'),
                 'user_script_has_no_rpc':True,'normal_run_control':True,'edited_parameter':22600,'row_count_before':first,'row_count_after':count,
                 'sql_value_verified':22600,'real_input_edit_and_stack_click':True,'independent_task_progress':True,'domain_sql_error_has_actionable_message':True,'page_errors':errors}

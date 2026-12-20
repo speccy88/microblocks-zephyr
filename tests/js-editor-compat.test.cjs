@@ -67,7 +67,7 @@ function upstream(assets, SocketType = Socket, page = location) {
     const events = [], errors = [];
     const context = vm.createContext({console, TextEncoder, TextDecoder, Uint8Array, ArrayBuffer,
         URL, setTimeout, clearTimeout, setInterval: () => 0, requestAnimationFrame: () => {},
-        document: {hidden: false}, navigator: {}, location: page, WebSocket: SocketType,
+        document: {hidden: false}, navigator: {}, MB: {}, location: page, WebSocket: SocketType,
         waitMSecs: ms => new Promise(resolve => setTimeout(resolve, ms)), isMobile: () => false,
         localized: s => s, storeIDEProperty: () => {},
         MB_editor: {clearRunningHighlights() {}, updateRunning() {},
@@ -105,7 +105,7 @@ async function main() {
         assert.equal(u.evaluate('MB_PRIMSET_TABLE.has("microduck")'), false);
         assert.throws(() => u.evaluate('compiler.compiledBytesFor(new ReporterBlockMorph("[p4:camera]"))'), /Unsupported primitive/);
     });
-    test('actual compiler emits v417 arithmetic and named primitive bytecode', () => {
+    test('actual compiler emits v430 arithmetic and named primitive bytecode', () => {
         const bytes = u.evaluate('compiler.compiledBytesFor(new ReporterBlockMorph("+", [5, 7]))');
         assert.ok(bytes.includes(50));
         const native = u.evaluate('compiler.compiledBytesFor(new ReporterBlockMorph("[microduck:configured]"))');
@@ -153,7 +153,7 @@ async function main() {
             await until(() => connection.lastPingRecvMSecs > 0);
             await connection.sendMsg('getVersionMsg');
             await until(() => connection.vmVersion != null);
-            assert.equal(connection.vmVersion, 417);
+            assert.equal(connection.vmVersion, 430);
             const results = [];
             for (const [selector, values, expected] of [['+', [5, 7], 12], ['[microduck:configured]', [], false]]) {
                 const code = live.evaluate(`new MB_Compiler(null).compiledBytesFor(new ReporterBlockMorph(${JSON.stringify(selector)}, ${JSON.stringify(values)}))`);

@@ -1,13 +1,13 @@
 # Raspberry Pi 5 complete source installer
 
-This installs this project's native VM417, its mobile JavaScript editor,
+This installs this project's native VM430, its 3.0.5 pilot editor,
 SQLite/Python blocks and Adafruit Blinka10.1.0 in an isolated environment.
 It builds from pinned sources; it does not claim an official upstream ARM64
-binary release. The upstream editor's VM421 suggestion is not installed.
+binary release.
 
 Prerequisites: Raspberry Pi 5 Model B with a current **64-bit** Pi OS/Debian,
 Python3.11+, curl, git, GCC/build-essential, python3-venv, python3-dev and HTTPS
-access to GitHub, Codeberg and PyPI. Use an ordinary account. If a prerequisite
+access to GitHub and PyPI. Use an ordinary account. If a prerequisite
 is absent, the installer prints the exact apt command and stops; the explicit
 `--install-prerequisites` option can install only these build prerequisites.
 For system service setup, first run `sudo -v`; the runtime itself is non-root.
@@ -94,7 +94,7 @@ Custom state paths require manual migration and are preserved on refusal.
 
 Browser native update discovery remains available. Applying a native package
 requires explicit `--enable-native-updates` and a verified compatible project
-release; this does not create a release or treat upstream421 as compatible.
+release. The updater checks the v430 runtime and required port capabilities.
 
 Use the same bootstrap with `--uninstall` to disable/remove only its owned
 service and launcher. Programs, SQLite databases, backup/code versions and
@@ -103,6 +103,10 @@ data deletion is performed. `--dry-run` validates the intended endpoint and
 prints the plan without installing or opening a listener.
 
 ## Acceptance boundary
+
+The December v430 update was tested using a Linux host and a cross-compiled
+ARM64 package. The following Raspberry Pi observations apply to earlier builds.
+Physical v430 installation and service restart remain unverified.
 
 Linux fixture tests cover fresh/repeat/source update, failed build/start and
 rollback, preservation of program/SQLite/profile, unrelated service and
@@ -121,7 +125,7 @@ The new boot service has not been activated on the already configured test Pi;
 service start/readiness failure and rollback use explicit fixtures. A fresh OS,
 physical iPhone, sensor and reboot remain separate physical acceptance tests.
 
-The current checksum-pinned payload also passed a real isolated proxy-mode
+The November checksum-pinned payload also passed a real isolated proxy-mode
 source preparation and repeat on the Pi: the generic package/native build
 completed, omitted origin flags preserved both configured endpoints, and the
 live service was not restarted. See the [tailnet bootstrap evidence](../evidence/2026-11-02/pi-tailscale/bootstrap.json).

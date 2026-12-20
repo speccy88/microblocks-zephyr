@@ -81,7 +81,7 @@ async def run_runtime(root,config):
     from bridge import Bridge
     root = private_root(root)
     os.umask(0o077)
-    if config.get('schema') != 1 or config.get('vm_version') != 417:
+    if config.get('schema') != 1 or config.get('vm_version') != 430:
         raise RuntimeError('Unsupported managed runtime contract')
     binary, editor = selected(root, config['binary']), selected(root, config['editor'])
     if hashlib.sha256(binary.read_bytes()).hexdigest() != config['binary_sha256']:
@@ -128,7 +128,7 @@ async def run_runtime(root,config):
         loop.add_signal_handler(signum, stop)
     state = {'state': 'starting', 'origin': policy.origin, 'origins': policy.origins, 'supervisor_pid': os.getpid(),
         'vm_pid': vm.pid, 'binary_sha256': config['binary_sha256'], 'permanent': True,
-        'backend': policy.bind + ':' + str(policy.port), 'vm_version': 417}
+        'backend': policy.bind + ':' + str(policy.port), 'vm_version': 430}
     try:
         deadline = time.monotonic() + 10
         while True:

@@ -292,7 +292,8 @@ int main(void) {
             for name in ('mem.h', 'mem.c', 'arena.h', 'arena.c'):
                 shutil.copyfile(ROOT / 'linux/arm64/runtime' / name, work / name)
             (work / 'interp.h').write_text(patch.patch_core('interp.h', self.original['interp.h']), encoding='utf-8', newline='\n')
-            (work / 'boardHooks.h').write_text(upstream('boardHooks.h'), encoding='utf-8', newline='\n')
+            for header in ('boardHooks.h', 'boardDefs.h'):
+                (work / header).write_text(upstream(header), encoding='utf-8', newline='\n')
             (work / 'persist.h').write_text(upstream('persist.h'), encoding='utf-8', newline='\n')
             (work / 'dataPrims.c').write_text(patch.patch_core('dataPrims.c', self.original['dataPrims.c']), encoding='utf-8', newline='\n')
             (work / 'primitive-gc.c').write_text(program, encoding='utf-8', newline='\n')

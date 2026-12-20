@@ -1,6 +1,7 @@
 # Waveshare ESP32-S3-RLCD-4.2 board port
 
-**Experimental development port — 2026-10-17.**
+The current source targets SmallVM v430. The 32-bit simulated VM checks pass.
+The hardware and Zephyr build evidence below describes the v417 baseline.
 
 Goal: a portable **Zephyr + Arduino API + MicroBlocks SmallVM** platform with board-specific graphical blocks and full access to the hardware on Waveshare's ESP32-S3-RLCD-4.2.
 
@@ -9,7 +10,7 @@ Goal: a portable **Zephyr + Arduino API + MicroBlocks SmallVM** platform with bo
 * `bringup/`: a **native Zephyr app** with real driver calls for ST730x display, SHTC3, PCF85063A RTC, BOOT/KEY input events and battery ADC. Commands appear in Zephyr's serial shell.
 * `hardware.json`: structured pin, I2C address and feature map for **all known board peripherals**. Each feature declares its implementation/testing state.
 * `arduino_smoke/`: compiled target using the real Arduino API module.
-* `smallvm/`: linked SmallVM v417 with bounded execution and a recovery/test USB transport.
+* `smallvm/`: SmallVM v430 with bounded execution and a recovery/test USB transport.
 * `standalone/`: actual graphical IDE in compressed flash assets, Wi-Fi setup, HTTP/WebSocket server and program snapshots. Station Wi-Fi, protected fallback AP, HTTP assets and binary WebSocket are physically tested.
 * `integration/rlcd_smallvm_primitives.c`: linked named primitives calling the same Zephyr board APIs.
 * `integration/Waveshare_RLCD_4_2.ubl`: board blocks embedded in the standalone editor. The real board-served editor loads the library; a graphical temperature block returned 26093 milliC.

@@ -21,7 +21,7 @@ Stage source snapshots from the existing reference, without executing its script
 ```sh
 git clone https://github.com/speccy88/uno-q-microblocks ../uno-q-reference
 git -C ../uno-q-reference checkout 70690291ac44a5c3a50dce572ee0c29ba99dc57f
-python tools/stage_reference.py ../uno-q-reference ../verified-sources
+python tools/stage_reference.py ../uno-q-reference ../verified-sources --fetch
 
 git clone https://github.com/zephyrproject-rtos/ArduinoCore-zephyr ../arduino-api
 git -C ../arduino-api checkout af5b8610f9be6d7b962e2ba6dd8e6859697c44ff
@@ -29,9 +29,10 @@ python tools/prepare_arduino.py ../arduino-api --fetch-api
 ```
 
 The staging tool checks every VM and IDE file against committed SHA-256
-manifests. SmallVM is v417, canonical revision
-`2071df569623ba9cdcd6f8106b61796e047df38b`; the snapshot is taken from its
-pinned UNO Q mirror. The Arduino module's own pinned manifest verifies all API
+manifests. SmallVM v430 is staged from the
+[reviewed Git snapshot](MICROBLOCKS_3_0_5.md). For offline use replace
+`--fetch` with `--upstream /path/to/smallvm-git`. The legacy GP assets remain
+pinned to the UNO Q reference. The Arduino module's own pinned manifest verifies all API
 1.5.2 source blobs. Wire fixes are applied only to the reviewed revision and
 refuse unrelated local modifications.
 

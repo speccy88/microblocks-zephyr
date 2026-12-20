@@ -42,7 +42,7 @@ def main():
             assert size['width'] >= 380, size
             assert page.locator('.top-bar__controls-run').is_disabled()
             page.get_by_role('button', name='Connect board', exact=True).click()
-            assert page.evaluate('GP.delegateKeyboardEvents')
+            assert page.evaluate('MB.delegateKeyboardEvents')
             assert page.locator('#iphone-open').is_disabled(), 'Browser must not simulate native Wi-Fi'
             page.select_option('#iphone-board', 'p2')
             assert page.locator('#iphone-address').is_disabled()
@@ -50,7 +50,17 @@ def main():
             page.select_option('#iphone-board', 'p4')
             assert page.locator('#iphone-open').is_disabled()
             page.get_by_role('button', name='Close connection sheet', exact=True).click()
-            page.wait_for_function('!GP.delegateKeyboardEvents')
+            page.wait_for_function('!MB.delegateKeyboardEvents')
+            # The 3.0 UI calls the transport singleton directly. Its stock
+            # USB and BLE actions should both open the wireless sheet.
+            for transport in ('serial', 'BLE'):
+                page.evaluate('kind => MB_connection.connect(kind)', transport)
+                assert page.locator('.iphone-connect-sheet').is_visible()
+                assert page.evaluate('MB.delegateKeyboardEvents && MB_connection.port === null')
+                page.get_by_role('button', name='Close connection sheet', exact=True).click()
+                page.wait_for_function('!MB.delegateKeyboardEvents')
+            assert page.evaluate('MB_editor.readVersionFile()') == '3.0.5'
+            assert page.evaluate('MB_editor.isPilot && MB_editor.latestVmVersion === 430')
             # Trusted touch events exercise the real Morphic block drag path.
             def block():
                 return page.evaluate('''() => {
@@ -144,7 +154,7 @@ def main():
             page.get_by_role('button', name='Connect', exact=True).click()
             assert page.locator('#iphone-open').is_disabled()
             page.get_by_role('button', name='Close connection sheet', exact=True).click()
-            page.wait_for_function('!GP.delegateKeyboardEvents && MB_connection.port===null')
+            page.wait_for_function('!MB.delegateKeyboardEvents && MB_connection.port===null')
             # Controlled handshake-state fixture only. Socket readiness alone
             # cannot hide the form or enable programming controls.
             page.get_by_role('button', name='Connect board', exact=True).click()
@@ -159,9 +169,9 @@ def main():
             page.evaluate('''() => {
                 MB_connection.connectionStartTime=null;
                 MB_connection.lastPingRecvMSecs=Date.now();
-                MB_connection.vmVersion=417; MB_connection.boardType='Explicit UI fixture';
+                MB_connection.vmVersion=430; MB_connection.boardType='Explicit UI fixture';
             }''')
-            page.wait_for_function('!document.querySelector(".iphone-connect-sheet").open && !GP.delegateKeyboardEvents')
+            page.wait_for_function('!document.querySelector(".iphone-connect-sheet").open && !MB.delegateKeyboardEvents')
             assert page.evaluate('MB_connection.isConnected()'), 'Verified close must retain the link'
             page.evaluate('MB_connection.disconnect()')
             assert not errors, errors

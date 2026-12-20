@@ -2,6 +2,7 @@
  * Execute the real 32-bit interpreter with simulated transport and peripherals.
  * Fruit Jam adaptation of the existing Waveshare/UNO Q interpreter harness. */
 #include "vm/interp.h"
+#include "vm/version.h"
 #include "vm/persist.h"
 #include "fruit_jam.h"
 #include "generic_io.h"
@@ -268,6 +269,13 @@ static void i2c_bulk_contracts(void)
 int main(void)
 {
     hardwareInit(); memInit(); primsInit(); restoreScripts(); pump(100); tx_count=0;
+    // Match the Zephyr snapshot size and one-word 'S' cycle header.
+    assert(smallvmCodeSize()==64*1024 && smallvmCodeData()[3]=='S');
+    const uint8 version_request[]={250,getVersionMsg,0};
+    inject(version_request,sizeof(version_request)); pump(1000);
+    assert(tx_count>=11 && tx[0]==251 && tx[1]==versionMsg && tx[2]==0 && tx[5]==2);
+    assert(tx_count==5+tx[3]+256*tx[4] && !memcmp(tx+6,"v430 ",5));
+    tx_count=0;
     const uint8 ping[]={250,26,73}; inject(ping,3); pump(100); assert(ping_seen(73)); tx_count=0;
     const uint8 reporter[]={251,32,0,22,0,2,9,0,2,11,2,15,50,2,35,0,127,0,240,0,0,0,0,0,0,0,254};
     const uint8 result[]={251,18,0,5,0,1,12,0,0,0};
@@ -278,6 +286,7 @@ int main(void)
         assert(found&&!failure()); tx_count=0;
     }
     wifi_control_contracts();
+    assert(smallvmCodeData()[7]=='R');
     uint16 straight[506]={0}; for(int i=0;i<500;++i)straight[i]=OP(21,0);
     straight[500]=OP(2,85); straight[501]=OP(7,2);
     uint8 packet[1019]={251,32,2,246,3,1}; memcpy(packet+6,straight,1012); packet[1018]=254;
@@ -317,6 +326,6 @@ int main(void)
         pos+=5+len;
     }
     assert(outputs==50);
-    printf("{\"result\":\"PASS\",\"architecture\":\"wasm32\",\"scope\":\"real Fruit Jam SmallVM v417; simulated transport/peripherals\",\"reporter_runs\":10,\"arithmetic\":12,\"fragmented_message_bytes\":1019,\"partial_output_max\":7,\"ordered_stream_outputs\":50,\"generic_io_checks\":%u,\"i2c_bulk_checks\":%u,\"stream_bytes\":%d,\"timeout_recovery\":true,\"invalid_length_recovery\":true,\"named_primitives\":true}\n",io_checks,i2c_bulk_checks,tx_count);
+    printf("{\"result\":\"PASS\",\"architecture\":\"wasm32\",\"scope\":\"real Fruit Jam SmallVM " VM_VERSION "; simulated transport/peripherals\",\"reporter_runs\":10,\"arithmetic\":12,\"fragmented_message_bytes\":1019,\"partial_output_max\":7,\"ordered_stream_outputs\":50,\"generic_io_checks\":%u,\"i2c_bulk_checks\":%u,\"stream_bytes\":%d,\"timeout_recovery\":true,\"invalid_length_recovery\":true,\"named_primitives\":true}\n",io_checks,i2c_bulk_checks,tx_count);
     return 0;
 }

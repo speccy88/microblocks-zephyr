@@ -3,7 +3,12 @@
  * Interface pattern follows the existing speccy88/uno-q-microblocks port. */
 #include "vm/interp.h"
 
-
+// Primitive indices are encoded in previously saved P4 programs.
+_Static_assert(IOPrims == 3 && SensorPrims == 4 && SoundPrims == 21,
+               "SmallVM primitive indices changed");
+_Static_assert(JSONPrims == 22 && ClockPrims == 23 && StepPrims == 24 &&
+               StoragePrims == 25 && EyesPrims == 26 && PosePrims == 27,
+               "P4 compiler and runtime extension indices must match");
 
 #include <stdlib.h>
 #include <string.h>
@@ -147,7 +152,19 @@ extern void addJSONPrims(void);
 #include "primitives.h"
 #include "storage_primitives.h"
 void boardAddPrims(void){addJSONPrims();addClockPrims();addStepPrims();addStoragePrims();addEyesPrims();addPosePrims();}
-void boardPoll(void){}
+// v430 no longer calls boardIDEConnectionChanged. Track the falling edge
+// from the regular VM-thread poll so a disconnect releases pending transfers.
+void boardPoll(void)
+{
+    static int was_connected;
+    int connected = ideConnected();
+    if (was_connected && !connected) {
+        p4_camera_tuning_reset();
+        p4_pose_camera_reset(true);
+        mb_storage_protocol_reset();
+        p4_pose_reset();
+    }
+    was_connected = connected;
+}
 void boardStopAll(void){p4_camera_tuning_reset();p4_pose_camera_reset(true);p4_eyes_stop();p4_pose_reset();mb_storage_stop();mb_automation_stop();p4_kws_cancel();p4_ppa_cancel();p4_discovery_cancel();p4_nn_cancel();p4_whistle_cancel();camera_discard();image_release_all();p4_audio_discard();audio_release_all();media_clear();}
-void boardIDEConnectionChanged(int connected){if(!connected){p4_camera_tuning_reset();p4_pose_camera_reset(true);mb_storage_protocol_reset();p4_pose_reset();}}
 int boardStartAtBoot(void){return true;}

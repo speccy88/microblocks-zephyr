@@ -2,7 +2,7 @@
 """Complete, owned Pi5 source install; no global Python or hardware setup.
 
 Normally launched by the published checksum-pinned GitHub bootstrap. Native VM
-remains v417. Local-only by default; --lan and --service are explicit actions.
+and editor share the same v430 source snapshot. Local-only by default; --lan and --service are explicit actions.
 """
 # SPDX-License-Identifier: MPL-2.0
 import argparse
@@ -31,8 +31,8 @@ sys.path.insert(0,str(ROOT/'tools'))
 from blinka_setup import ensure as ensure_python
 
 OWNER='microblocks-pi5-v1'
-UPSTREAM='https://codeberg.org/MicroBlocks/smallvm.git'
-VM_COMMIT='2071df569623ba9cdcd6f8106b61796e047df38b'
+UPSTREAM='https://github.com/djzrs/smallvm-frok.git'
+VM_COMMIT='b8b0b5ab18e74a36ae76962f0eb43ca30d644325'
 PROJECT='speccy88/microblocks-zephyr'
 
 class InstallError(RuntimeError):pass
@@ -153,7 +153,10 @@ def run_logged(args,log,cwd=None,timeout=300):
 
 def build_release(source,stage,python,cache):
     """Real build: exact upstream Git objects and hash-checked JS source assets."""
-    log=stage/'build.log';upstream=cache/'upstream'
+    # Keep existing v417 caches available for recovery. Both new packages
+    # verify the same Git snapshot independently against their source locks.
+    log=stage/'build.log';upstream=cache/('smallvm-'+VM_COMMIT)
+    require(not upstream.is_symlink(),'Refuse a symlink source cache')
     if not upstream.exists():
         run_logged(['git','init','-q',upstream],log)
         run_logged(['git','-C',upstream,'remote','add','origin',UPSTREAM],log)
@@ -164,13 +167,9 @@ def build_release(source,stage,python,cache):
     run_logged([sys.executable,'-B',source/'linux/arm64/build.py','--upstream',upstream,'--output',stage/'native','--test'],log,timeout=300)
     binary=stage/'native/smallvm';header=binary.read_bytes()[:20]
     require(header[:6]==b'\x7fELF\x02\x01' and header[18:20]==bytes([183,0]),'Build did not produce native ARM64 ELF')
-    from mobile_editor_source import prepare_archive,read_editor
-    editor_source=cache/'editor-source'
-    if editor_source.exists():read_editor(editor_source)
-    else:prepare_archive(cache/'editor-source.zip',editor_source,fetch=True)
     from package_pi_lan_editor import package as package_pi
     from package_python_extension_editor import package as package_python
-    package_pi(editor_source,stage/'editor-base');package_python(stage/'editor-base',stage/'editor')
+    package_pi(upstream,stage/'editor-base');package_python(stage/'editor-base',stage/'editor')
     code=stage/'code/linux';(code/'arm64').mkdir(parents=True)
     for item in (source/'linux/arm64').glob('*.py'):shutil.copy2(item,code/'arm64'/item.name)
     shutil.copy2(source/'linux/arm64/pi5-python-lock.json',code/'arm64/pi5-python-lock.json')
@@ -288,14 +287,14 @@ class Installer:
                 release=self.prefix/previous['release'];metadata=verify_release(release)
             else:
                 release=self.prefix/'releases'/('pi5-'+commit[:12]+'-'+uuid.uuid4().hex[:8]);release.mkdir(mode=0o700)
-                print('Building pinned native VM417 and packaging the verified editor...',flush=True)
+                print('Building pinned native VM430 and packaging the verified editor...',flush=True)
                 metadata=self.builder(ROOT,release,Path(python['interpreter']),self.prefix/'cache')
                 metadata={**metadata,'source_commit':commit,'source_archive_sha256':archive_sha}
                 seal_release(release,metadata)
             profile=self.prefix/'python-profile.json'
             if not profile.exists():shutil.copy2(ROOT/'linux/extensions/profiles/pi5.json',profile);profile.chmod(0o600)
             require(not profile.is_symlink(),'Preserve a symlink application profile for review')
-            config=dict(old_config or {},schema=1,vm_version=417,
+            config=dict(old_config or {},schema=1,vm_version=430,
                 binary=(release/metadata['binary']).relative_to(self.prefix).as_posix(),binary_sha256=metadata['binary_sha256'],
                 editor=(release/metadata['editor']).relative_to(self.prefix).as_posix(),data='data',
                 release_version='pi5-source-'+commit[:12],native_port_commit=commit,
@@ -390,7 +389,7 @@ def main():
         chosen=configured_endpoint(args,old)
         if not(previous and previous.get('unit_sha256') and same_listener(old,chosen)):port_available(chosen)
         if args.dry_run:
-            print(json.dumps({'prefix':str(prefix),'endpoint':chosen,'service_requested':args.service,'install_prerequisites_requested':args.install_prerequisites,'native_vm_version':417,'no_changes':True},indent=2));return
+            print(json.dumps({'prefix':str(prefix),'endpoint':chosen,'service_requested':args.service,'install_prerequisites_requested':args.install_prerequisites,'native_vm_version':430,'no_changes':True},indent=2));return
         # Validate target and explicit prerequisites; never upgrade/configure OS hardware.
         host_prerequisites(args.install_prerequisites)
         scope=('explicit client scope '+chosen['clients']) if 'direct_bind' in chosen else ('loopback proxy; exact origins '+', '.join([chosen['origin'],*chosen['additional_origins']]))

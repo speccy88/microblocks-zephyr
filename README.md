@@ -1,7 +1,7 @@
 # MicroBlocks on Zephyr
 
 The [complete Raspberry Pi 5 installer](docs/PI5_INSTALLER.md) builds the pinned
-native VM417, packages the local editor and installs isolated Python/Blinka.
+native VM430, packages the local editor and installs isolated Python/Blinka.
 It preserves unrelated services and requires an explicit LAN/service option.
 
 The [experimental iPhone app](docs/IPHONE_APP.md) bundles the pinned JavaScript
@@ -42,10 +42,11 @@ P2 browser installer, source/SWD/USB guides, Linux installation and unavailable
 or older release packages. Selecting Propeller 2 automatically
 shows the [mode-focused P2 libraries](docs/PROPELLER2_LIBRARIES.md). GP editors are no longer published; their source and
 history remain in Git. Open exported `.ubp` files to transfer work;
-projects and firmware are not automatically migrated. The upstream
-[3.0 announcement](https://microblocks.fun/blog/2026-10-27-microblocks-3.0/)
-describes this rewrite as an alpha. Our exact `5564b1e` source pin retains an
-internal IDE 2.5.12 / VM 421 version file; the project's VM remains pinned v417.
+projects and firmware are not automatically migrated. The [JavaScript editor and SmallVM update](docs/MICROBLOCKS_3_0_5.md)
+uses IDE **3.0.5-pilot** and **SmallVM v430**. The portal still recognizes
+the previously tested v417 Zephyr boards. The native P2 installer has its
+own v405 firmware. The legacy GP desktop assets on board flash retain their
+separate pin. Physical results below describe their recorded versions.
 Hardware acceptance varies by target. No Electron/Tauri desktop wrapper is included.
 
 The [P2 optional peripheral candidate](docs/PROPELLER2_PERIPHERALS.md) adds six
@@ -58,8 +59,8 @@ A multi-board development project to run **MicroBlocks SmallVM and the Arduino A
 alongside Zephyr RTOS**, with board-aware blocks for displays, sensors, buses, storage,
 wireless connectivity and other peripherals.
 
-**Status: experimental hardware port.** Zephyr, the actual Arduino API and SmallVM
-v417 compile together and run on the Waveshare board. Wireless validation covers
+**Hardware evidence.** Zephyr, the Arduino API and SmallVM v417 were
+compiled and tested together on the Waveshare board. Wireless validation covers
 arithmetic/editing, ordered output, code CRCs, fragmented uploads, stop/variable
 inspection, reconnect and reboot/autostart checks.
 Basic physical checks now default to 50 outputs; the earlier 500-output results
@@ -169,7 +170,7 @@ boards/
     hardware.json              Board capability inventory and reserved pins
     bringup/                   Compiled, physically exercised diagnostics
     arduino_smoke/             Actual Arduino API compile/smoke target
-    smallvm/                   Bounded SmallVM v417 recovery/test target
+    smallvm/                   Bounded SmallVM v430 recovery/test target
     standalone/                Board-hosted graphical IDE and binary WebSocket
     integration/               Linked primitives and Waveshare .ubl blocks
     docs/                      Physical acceptance checklist

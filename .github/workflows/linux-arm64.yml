@@ -29,7 +29,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     env:
-      SMALLVM_COMMIT: 2071df569623ba9cdcd6f8106b61796e047df38b
+      SMALLVM_COMMIT: b8b0b5ab18e74a36ae76962f0eb43ca30d644325
       IDE_COMMIT: 70690291ac44a5c3a50dce572ee0c29ba99dc57f
       SMALLVM_MICRODUCK_BINARY: ${{ github.workspace }}/build-artifacts/linux-ci-native/smallvm
       EXPECTED_ARCHITECTURE: ${{ matrix.architecture }}
@@ -57,10 +57,10 @@ jobs:
           assert hasattr(socket, 'SO_PEERCRED')
           for command in ('cc', 'gcc', 'git', 'bash', 'node'):
               assert shutil.which(command), command + ' is required'
-          vm = json.loads(Path('dependencies/smallvm-v417.json').read_text())
+          vm = json.loads(Path('dependencies/smallvm-v430.json').read_text())
           ide = json.loads(Path('dependencies/ide-assets.json').read_text())
-          assert vm['canonical_commit'] == os.environ['SMALLVM_COMMIT']
-          assert vm['canonical_repository'] == 'https://codeberg.org/MicroBlocks/smallvm'
+          assert vm['source_commit'] == os.environ['SMALLVM_COMMIT']
+          assert vm['source_repository'] == 'https://github.com/djzrs/smallvm-frok'
           assert ide['source_commit'] == os.environ['IDE_COMMIT']
           assert ide['source_repository'] == 'https://github.com/speccy88/uno-q-microblocks'
           # runner context is unavailable in jobs.<job_id>.env. Publish this
@@ -74,12 +74,12 @@ jobs:
           # END_RUNNER_PATH_SETUP
           Path('build-artifacts/linux-ci-evidence').mkdir(parents=True)
           PY
-      - name: Fetch the exact official SmallVM revision
+      - name: Fetch the reviewed SmallVM snapshot
         shell: bash
         run: |
           set -euo pipefail
           git init "$SMALLVM_UPSTREAM"
-          git -C "$SMALLVM_UPSTREAM" remote add origin https://codeberg.org/MicroBlocks/smallvm
+          git -C "$SMALLVM_UPSTREAM" remote add origin https://github.com/djzrs/smallvm-frok
           git -C "$SMALLVM_UPSTREAM" fetch --no-tags --depth=1 origin "$SMALLVM_COMMIT"
           test "$(git -C "$SMALLVM_UPSTREAM" rev-parse FETCH_HEAD)" = "$SMALLVM_COMMIT"
           git -C "$SMALLVM_UPSTREAM" checkout --detach "$SMALLVM_COMMIT"

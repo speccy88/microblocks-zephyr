@@ -129,9 +129,9 @@ class WorkflowContracts(unittest.TestCase):
 
     def test_source_pins_and_native_architectures_are_explicit(self):
         workflow = WORKFLOW.read_text(encoding='utf-8')
-        vm = json.loads((ROOT / 'dependencies/smallvm-v417.json').read_text(encoding='utf-8'))
+        vm = json.loads((ROOT / 'dependencies/smallvm-v430.json').read_text(encoding='utf-8'))
         ide = json.loads((ROOT / 'dependencies/ide-assets.json').read_text(encoding='utf-8'))
-        self.assertIn('SMALLVM_COMMIT: ' + vm['canonical_commit'], workflow)
+        self.assertIn('SMALLVM_COMMIT: ' + vm['source_commit'], workflow)
         self.assertIn('IDE_COMMIT: ' + ide['source_commit'], workflow)
         self.assertRegex(workflow, r'runner: ubuntu-24\.04\s+architecture: x86_64\s+elf_machine: 62')
         self.assertRegex(workflow, r'runner: ubuntu-24\.04-arm\s+architecture: aarch64\s+elf_machine: 183')

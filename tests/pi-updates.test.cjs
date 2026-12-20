@@ -3,10 +3,10 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {Client,compatible,installVersionPolicy,digest}=require('../web/js-editor/pi-updates.js');
 test('Pi supported version is separate from upstream latest and never flashes automatically',async()=>{
-    const notices=[];class Connection{constructor(){this.vmVersion=417;this.latestVmVersion=421;this.closed=false;}disconnect(){this.closed=true;}async checkVmVersion(){throw Error('generic firmware hook should not run');}}
+    const notices=[];class Connection{constructor(){this.vmVersion=430;this.latestVmVersion=431;this.closed=false;}disconnect(){this.closed=true;}async checkVmVersion(){throw Error('generic firmware hook should not run');}}
     installVersionPolicy(Connection,text=>notices.push(text));const c=new Connection();
-    assert.equal(await c.checkVmVersion(),false);assert.deepEqual(notices,[]);assert.equal(c.latestVmVersion,421);
-    c.vmVersion=421;await c.checkVmVersion();assert.match(notices[0],/non validée/);assert(!compatible(421));assert(c.closed);
+    assert.equal(await c.checkVmVersion(),false);assert.deepEqual(notices,[]);assert.equal(c.latestVmVersion,431);
+    c.vmVersion=431;assert.equal(await c.checkVmVersion(),true);assert.match(notices[0],/incompatible/);assert(!compatible(431));assert(!compatible(417));assert(c.closed);
     c.vmVersion=null;await c.checkVmVersion();assert.equal(notices.length,1);
 });
 test('independent digest is canonicalized and malformed upload is refused before connecting',()=>{
@@ -21,7 +21,7 @@ test('HTTP workflow uploads bounded bytes on its own origin with progress and re
         send(value){sent.push(value);if(typeof value==='string'){
             const command=JSON.parse(value);
             if(command.action==='upload')queueMicrotask(()=>this.onmessage({data:JSON.stringify({state:'uploading',received:0,total:9000})}));
-            if(command.action==='finish')queueMicrotask(()=>this.onmessage({data:JSON.stringify({state:'prepared',version:'pi417-test',sha256:'a'.repeat(64),vm_version:417})}));
+            if(command.action==='finish')queueMicrotask(()=>this.onmessage({data:JSON.stringify({state:'prepared',version:'pi430-test',sha256:'a'.repeat(64),vm_version:430})}));
         }}
         close(){this.readyState=3;this.onclose?.();}
     }
@@ -40,8 +40,8 @@ test('apply sends the exact reviewed identity and surfaces server errors',async(
         close(){this.readyState=3;this.onclose?.();}
     }
     const client=new Client(new URL('http://192.168.2.50/'),Socket);
-    await assert.rejects(()=>client.apply({sha256:'b'.repeat(64),version:'pi417-new'}),/not authorized/);
-    assert.deepEqual(command,{action:'apply',sha256:'b'.repeat(64),version:'pi417-new',confirmed:true});
+    await assert.rejects(()=>client.apply({sha256:'b'.repeat(64),version:'pi430-new'}),/not authorized/);
+    assert.deepEqual(command,{action:'apply',sha256:'b'.repeat(64),version:'pi430-new',confirmed:true});
 });
 
 test('GitHub check and verified selection send no URLs or file bytes',async()=>{

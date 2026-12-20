@@ -12,11 +12,10 @@ def fetch(repo, output, local_vm=None):
         if data is None: data = urllib.request.urlopen(url, timeout=60).read()
         if hashlib.sha256(data).hexdigest() != digest: raise ValueError('Hash mismatch: '+name)
         target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(data)
-    for manifest_name, folder, prefix, revision in [
-        ('smallvm-v417.json','smallvm','mirror_prefix','mirror_commit'),
-        ('ide-assets.json','ide','source_prefix','source_commit')]:
+    for manifest_name, folder in [('smallvm-v430.json','smallvm'), ('ide-assets.json','ide')]:
         manifest = json.loads((repo/'dependencies'/manifest_name).read_text())
-        base = 'https://raw.githubusercontent.com/speccy88/uno-q-microblocks/'+manifest[revision]+'/'+manifest[prefix]
+        repository = manifest['source_repository'].removeprefix('https://github.com/')
+        base = 'https://raw.githubusercontent.com/'+repository+'/'+manifest['source_commit']+'/'+manifest.get('source_prefix','')
         jobs=[]
         for entry in manifest['files']:
             path=Path(entry['path'])
@@ -27,6 +26,8 @@ def fetch(repo, output, local_vm=None):
         (output/folder/'provenance.json').write_text(json.dumps(manifest,indent=2)+'\n')
         if folder=='smallvm':
             data=(local_vm/'LICENSE').read_bytes() if local_vm and (local_vm/'LICENSE').is_file() else urllib.request.urlopen(base+'LICENSE',timeout=30).read()
+            if hashlib.sha256(data).hexdigest() != manifest['license_sha256']:
+                raise ValueError('Hash mismatch: SmallVM license')
             (output/folder/'LICENSE').write_bytes(data)
         print(folder+': verified '+str(len(jobs))+' files',flush=True)
 

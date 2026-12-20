@@ -75,6 +75,9 @@ class IPhonePackage(unittest.TestCase):
             for record in manifest['files']:
                 self.assertEqual(hashlib.sha256((first / record['path']).read_bytes()).hexdigest(), record['sha256'])
             html = (first / 'index.html').read_text()
+            self.assertEqual((first / 'versions').read_text().splitlines(), ['IDE 3.0.5-pilot', 'VM 430'])
+            self.assertNotIn('serviceWorker.register', html)
+            self.assertNotIn('MB_editor.logUsage()', html)
             self.assertIn('iphone-transport.js', html)
             self.assertNotIn('linux-compat.js', html)
             self.assertNotIn('user-scalable=no', html)

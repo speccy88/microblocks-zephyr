@@ -5,7 +5,7 @@ software ecosystem and future ArduinoCore-Zephyr integration.
 
 ## Required architecture
 
-SmallVM v417 runs in a Zephyr thread. Board services implement a stable C
+SmallVM v430 runs in a Zephyr thread. Board services implement a stable C
 camera/image interface through Zephyr video, I2C, DMA, clock, memory and
 synchronization APIs. No FreeRTOS API shim or IDF runtime is presented as
 native Zephyr. Reusing Espressif register/HAL code is permitted where adapted
@@ -82,3 +82,21 @@ primitive-set index and append new sets. See the detailed contracts in
 separate from physical acceptance while installation/publication is held.
 Manual wall time is not RTC/NTP, fixed offsets are not automatic DST, logical
 steps do not actuate hardware, and RAM files are not persistent Flash/SD.
+
+
+## VM 430 migration and acceptance
+
+Build from the exact source and license hashes in
+[the VM manifest](../../../dependencies/smallvm-v430.json). Retain 64 KiB
+each for the code and object stores, bounded scheduling, message timeouts
+and the existing program storage format. Jacdac is unsupported on these
+Zephyr profiles. Keep the P4 extension indices 22 through 27 unchanged so
+stored programs call the original primitives. Reset camera, storage transfer
+and pose state when the IDE disconnects.
+
+Host checks cover source preparation, P4 indices, 32-bit execution on the
+RLCD and Fruit Jam test adapters, arithmetic, malformed input, fragmented
+transfers and ordered output. A Zephyr build and physical tests of the
+target remain separate. Historical v417 measurements cover the prior build.
+No board flashing, hardware support changes or migration of the independent
+Propeller 2 native VM are included.

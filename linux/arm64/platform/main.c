@@ -56,7 +56,7 @@ int main(int argc,char **argv){
  if(self_test)status=linuxPlatformSelfTest();
  else{
   startAll();
-  fprintf(stdout,"SmallVM v417 headless Linux ready on %s\n",linuxPlatformPty());fflush(stdout);
+  fprintf(stdout,"SmallVM v430 headless Linux ready on %s\n",linuxPlatformPty());fflush(stdout);
   while(!stopping){
    processMessage();linuxMicroduckPoll();vmSlice(1);linuxMicroduckPoll();
    struct pollfd p={linuxPlatformMaster(),POLLIN,0};

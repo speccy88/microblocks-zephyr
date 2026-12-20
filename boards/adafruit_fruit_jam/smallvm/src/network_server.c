@@ -8,6 +8,7 @@
 #include <zephyr/kernel.h>
 #include <errno.h>
 #include <stdio.h>
+#include "vm/version.h"
 #include <string.h>
 
 enum {FREE,REQUEST,HTTP_SEND,WS_UPGRADE,WS_STREAM};
@@ -70,9 +71,9 @@ static void status_response(struct client *c)
     char status[512];if(fj_airlift_status(status,sizeof(status)))strcpy(status,"{}");
     char timeouts[160];timeout_status(timeouts,sizeof(timeouts));
     int n=snprintf(c->dynamic,sizeof(c->dynamic),
-       "{\"board\":\"Adafruit Fruit Jam\",\"vm\":417,\"ide\":\"2.5.8\",\"saved_generation\":%u,"
+       "{\"board\":\"Adafruit Fruit Jam\",\"vm\":%s,\"ide\":\"2.5.8\",\"saved_generation\":%u,"
        "\"network\":{\"listener\":%d,\"port\":80,\"accepted\":%u,\"completed\":%u,\"aborted\":%u,\"sessions\":%u,\"ws_errors\":%u,\"last_error\":%d,\"chunk_bytes\":2048,\"timeouts\":%s},\"airlift\":%s}",
-       mb_store_generation(),listener,accepted_clients,completed,aborted,sessions,ws_errors,last_error,timeouts,status);
+       &VM_VERSION[1], mb_store_generation(),listener,accepted_clients,completed,aborted,sessions,ws_errors,last_error,timeouts,status);
     if(n<0||(size_t)n>=sizeof(c->dynamic)){close_client(c,false);return;}
     response(c,200,"application/json",(const uint8_t *)c->dynamic,n,false);
 }

@@ -63,7 +63,14 @@ class FullInstallTests(unittest.TestCase):
         first=self.install(service=True);program=self.prefix/'data/program.ucode';program.write_bytes(b'user code')
         database=self.prefix/'python-state/programs.sqlite3';database.write_bytes(b'original database')
         profile=self.prefix/'python-profile.json';value=app.load(profile);value['extensions']['sqlite']['settings']['max_rows']=7;app.write_json(profile,value);profile_before=profile.read_bytes()
+        # The old install has a v417 configuration and editor cache.
+        config=app.load(self.prefix/'service.json');config['vm_version']=417
+        app.write_json(self.prefix/'service.json',config)
+        old_cache=self.prefix/'cache/editor-source';old_cache.mkdir()
+        (old_cache/'versions').write_text('IDE 2.5.12\nVM 421\n')
         second=self.install('2',service=True)
+        self.assertEqual(app.load(self.prefix/'service.json')['vm_version'],430)
+        self.assertEqual((old_cache/'versions').read_text(),'IDE 2.5.12\nVM 421\n')
         self.assertNotEqual(first['release'],second['release']);self.assertTrue((self.prefix/first['release']).exists())
         self.assertEqual(program.read_bytes(),b'user code');self.assertEqual(database.read_bytes(),b'original database');self.assertEqual(profile.read_bytes(),profile_before)
         self.assertEqual(self.service.stops,1)
@@ -137,6 +144,12 @@ class FullInstallTests(unittest.TestCase):
 
 @unittest.skipUnless(sys.platform=='linux','Direct listener and source policy')
 class PolicyTests(unittest.TestCase):
+    def test_native_and_editor_share_the_installer_source_pin(self):
+        for name in ('editor-js.json','smallvm-v430.json'):
+            lock=app.load(ROOT/'dependencies'/name)
+            self.assertEqual(lock['source_commit'],app.VM_COMMIT)
+            self.assertEqual(lock['source_repository']+'.git',app.UPSTREAM)
+
     def test_proxy_mode_is_explicit_loopback_and_separate_from_direct_lan(self):
         plan=app.endpoint(port=38877,proxy_origin='http://192.168.2.50',additional_origins=['http://100.100.10.20'])
         self.assertEqual(plan,{'backend_port':38877,'origin':'http://192.168.2.50','additional_origins':['http://100.100.10.20']})

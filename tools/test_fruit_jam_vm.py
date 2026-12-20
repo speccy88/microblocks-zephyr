@@ -48,7 +48,7 @@ def main():
         report=json.loads((work/'stdout').read_text().strip().splitlines()[-1])
         report.update(command=command,compiler_warnings=build.stderr,
             adapter_sha256=hashlib.sha256((board/'generic_primitives.c').read_bytes()).hexdigest(),
-            source_commit='2071df569623ba9cdcd6f8106b61796e047df38b',
+            source_commit=json.loads((prepared/'provenance.json').read_text())['source_commit'],
             native_digital_arity_checks=4,
             hardware_claim='None: simulated transport/buttons/I2C/ADC/PWM; real USB and GPIO drivers are untested')
         if args.evidence:args.evidence.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8',newline='\n')

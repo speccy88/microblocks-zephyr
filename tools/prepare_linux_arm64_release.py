@@ -82,7 +82,7 @@ def verify_evidence(binary, source_manifest, report):
 
 def committed_inputs(commit):
     """Read only native build/packaging inputs from the immutable port commit."""
-    roots = ['linux/arm64', 'dependencies/smallvm-v417.json', 'dependencies/json.json',
+    roots = ['linux/arm64', 'dependencies/smallvm-v430.json', 'dependencies/json.json',
              'third_party/yyjson', 'common/json/json_config.h',
              'scripts/install-smallvm-linux-arm64.sh', 'scripts/uninstall-smallvm-linux-arm64.sh',
              'tools/prepare_linux_arm64_release.py', 'tests/linux_arm64_protocol.py']
@@ -176,7 +176,7 @@ def prepare_candidate(*, binary_path, manifest_path, report_path, upstream, outp
         (output / name).write_bytes(raw)
         artifacts[name] = digest(raw)
     notes = (f'# SmallVM Linux ARM64 {version} - unpublished candidate\n\n'
-             f'Port commit: `{commit}`. Upstream v417: `{COMMIT}`.\n\n'
+             f'Port commit: `{commit}`. Upstream v430: `{COMMIT}`.\n\n'
              f'Executable SHA-256: `{digest(binary)}`. Binary archive SHA-256: `{binary_sha}`.\n\n'
              'A native ordinary AArch64 build passed the retained interpreter/PTY report. '
              'The accompanying source archive contains the exact prepared sources, licenses, '

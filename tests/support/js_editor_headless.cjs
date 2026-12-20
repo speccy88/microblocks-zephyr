@@ -36,7 +36,7 @@ function load(assets, options = {}) {
         navigator: {userAgent: 'Headless logic fixture', platform: 'test'},
         Image: class {}, HTMLCanvasElement: class {}, CanvasRenderingContext2D: class {},
         GetText: {localize: s => s, getLanguage: () => 'en', locales: {}, currentLocale: 'en'}, CustomEvent: class {},
-        storeIDEProperty() {}, localized: s => s, MB: {},
+        IDE: {fireEvent() {}, userPreference() {return false;}}, localized: s => s, MB: {},
         MB_editor: {project: null, error() {}, palette: null}};
     sandbox.window = sandbox; sandbox.devicePixelRatio = 1; sandbox.addEventListener = () => {};
     const context = vm.createContext(sandbox);

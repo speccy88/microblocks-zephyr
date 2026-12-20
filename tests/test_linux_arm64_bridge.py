@@ -36,7 +36,7 @@ FAKE_VM = r'''
 import argparse,json,os,pty,select,sys,tty
 p=argparse.ArgumentParser();p.add_argument('--data-dir',required=True);p.add_argument('--pty-info',required=True);a=p.parse_args()
 master,slave=pty.openpty();tty.setraw(slave);os.fchmod(slave,0o600)
-record={'pty':os.ttyname(slave),'pid':os.getpid(),'transport':'pty','vm_version':417,'network_listener':False}
+record={'pty':os.ttyname(slave),'pid':os.getpid(),'transport':'pty','vm_version':430,'network_listener':False}
 fd=os.open(a.pty_info,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
 os.write(fd,(json.dumps(record)+'\n').encode());os.fsync(fd);os.close(fd)
 print('echo-fixture-ready',flush=True)

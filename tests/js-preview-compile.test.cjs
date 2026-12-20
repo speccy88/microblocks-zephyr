@@ -16,7 +16,7 @@ async function main(){
  const p2=load(p2Folder,{readback:false,Socket});
  p2.set('bundle','Libraries/Targets/Propeller 2 Project.ubl');
  await p2.evaluate('MB_Files.initialize();MB_editor.openLibraryFile(bundle)');
- p2.evaluate('MB_editor.codeManager.assignFunctionIDs()');
+ p2.evaluate('MB_editor.codeManager.assignFunctionIDs([])');
  const p2Functions=p2.evaluate('MB_editor.project.allFunctions().map(f=>({name:f.functionName,bytes:MB_editor.codeManager.compiledBytesFor(f).length}))');
  const p2Source=JSON.parse(fs.readFileSync(path.join(p2Folder,'target-library-source.json')));
  assert.deepEqual(Array.from(p2Functions,f=>f.name),p2Source.function_names);
@@ -55,7 +55,7 @@ async function main(){
   assert.equal(h.evaluate('MB_editor.project.libraries.size'),modules);
   assert.equal(h.evaluate('MB_editor.project.allFunctions().length'),count);
   assert.equal(h.evaluate('MB_connection.port'),null);
-  h.evaluate('MB_editor.codeManager.assignFunctionIDs();globalThis.c=new MB_Compiler(MB_editor.project,MB_editor.codeManager);');
+  h.evaluate('MB_editor.codeManager.assignFunctionIDs([]);globalThis.c=new MB_Compiler(MB_editor.project,MB_editor.codeManager);');
   const funcs=h.evaluate('MB_editor.project.allFunctions().map(f=>({id:MB_editor.codeManager.functionChunkIDs.get(f.functionName),bytes:c.compiledBytesFor(f)}))');
   assert.equal(new Set(funcs.map(f=>f.id)).size,count);assert(funcs.every(f=>f.id<240&&f.bytes.length>0&&f.bytes.length<=1000));
   h.evaluate('globalThis.saved=MB_editor.project.codeString();MB_editor.project=new MB_Project();MB_editor.project.loadFromString(saved);');

@@ -80,7 +80,7 @@ def main():
             assert page.locator('#mobile-open-board').is_disabled()
             assert page.locator('#iphone-address').is_disabled()
             page.get_by_role('button', name='Close connection sheet', exact=True).click()
-            page.wait_for_function('!GP.delegateKeyboardEvents')
+            page.wait_for_function('!MB.delegateKeyboardEvents')
             desktop = browser.new_context(viewport={'width':1280,'height':900})
             normal = desktop.new_page()
             normal.on('pageerror', lambda error: errors.append(str(error)))

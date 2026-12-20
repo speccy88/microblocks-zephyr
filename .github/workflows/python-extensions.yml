@@ -36,8 +36,8 @@ jobs:
       - name: Fetch exact upstream VM and JavaScript source pins
         run: |
           git init build-artifacts/upstream
-          git -C build-artifacts/upstream remote add origin https://codeberg.org/MicroBlocks/smallvm.git
-          git -C build-artifacts/upstream fetch --no-tags --depth=1 origin 2071df569623ba9cdcd6f8106b61796e047df38b 5564b1e42d6790360450ebf11c9eb33a1c6877f2
+          git -C build-artifacts/upstream remote add origin https://github.com/djzrs/smallvm-frok.git
+          git -C build-artifacts/upstream fetch --no-tags --depth=1 origin b8b0b5ab18e74a36ae76962f0eb43ca30d644325
       - name: Install reviewed HTTP dependency in the disposable runner
         run: python3 -m pip install requests==2.34.2
       - name: Build real sanitized SmallVM and shared JavaScript domain blocks

@@ -48,7 +48,7 @@ async function main(){
   const h=load(folder,{readback:false,console:{...console,log:capture,warn:capture,error:capture},Socket:class{constructor(){throw Error('Network forbidden');}}});
   h.set('optional','Libraries/P2/'+name);
   await h.evaluate('MB_Files.initialize().then(()=>MB_editor.openLibraryFile(optional))');
-  h.evaluate('MB_editor.codeManager.assignFunctionIDs()');
+  h.evaluate('MB_editor.codeManager.assignFunctionIDs([])');
   const functions=h.evaluate('MB_editor.project.allFunctions().map(f=>({name:f.functionName,bytes:MB_editor.codeManager.compiledBytesFor(f).length}))');
   assert(functions.length>0,name);assert(functions.every(f=>f.bytes>0&&f.bytes<1000),name);
   assert.equal(warnings.length,0,warnings.join('\n'));

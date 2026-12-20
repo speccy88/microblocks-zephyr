@@ -1,12 +1,12 @@
 # Native Zephyr MicroBlocks camera
 
-This port runs genuine SmallVM v417 on native Zephyr, on the Waveshare
+This port targets SmallVM v430 on native Zephyr for the Waveshare
 ESP32-P4-WIFI6 revision 1.3/pre-v3 board (32 MiB flash and PSRAM). The tested
 camera is the IMX219 Camera V2.1 in the WX-RPI CAMERA adapter socket. DISP is
 unused. Keep COM12 untouched. Do not use ESP32-P4 revision-v3 firmware.
 
-Physical tests: three 1280x720 RGB565 stills, 160x90 resize/grayscale,
-RGB888 HWC uint8 preprocessing, bounded export and handle lifecycle passed.
+Physical tests on v417 covered three 1280x720 RGB565 stills, 160x90 resize/grayscale,
+RGB888 HWC uint8 preprocessing, bounded export and handle lifecycle.
 Scene quality is untuned: fixed exposure/gain, no calibrated AWB/AE/LSC.
 The latest dark scene failed the strict content check; new camera captures
 are on hold pending Fred's lighting confirmation. Historical frame/pipeline

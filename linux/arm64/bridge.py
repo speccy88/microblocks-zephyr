@@ -96,7 +96,7 @@ class PtyEndpoint:
             self.pty = record.get('pty')
             if not isinstance(self.pty, str) or not re.fullmatch(r'/dev/pts/(0|[1-9][0-9]*)', self.pty):
                 raise BridgeError('Discovery record must name a canonical /dev/pts device')
-            if record.get('transport') != 'pty' or record.get('vm_version') != 417 or record.get('network_listener') is not False:
+            if record.get('transport') != 'pty' or record.get('vm_version') != 430 or record.get('network_listener') is not False:
                 raise BridgeError('Unsupported VM discovery contract')
             self.pts_index = int(self.pty.rsplit('/', 1)[1])
             self.exe_meta = self.executable.stat()

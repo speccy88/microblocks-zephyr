@@ -62,8 +62,8 @@ jobs:
       - name: Execute browser programming against real SmallVM
         run: |
           git init build-artifacts/upstream
-          git -C build-artifacts/upstream remote add origin https://codeberg.org/MicroBlocks/smallvm.git
-          git -C build-artifacts/upstream fetch --depth=1 origin 2071df569623ba9cdcd6f8106b61796e047df38b
+          git -C build-artifacts/upstream remote add origin https://github.com/djzrs/smallvm-frok.git
+          git -C build-artifacts/upstream fetch --depth=1 origin b8b0b5ab18e74a36ae76962f0eb43ca30d644325
           python -m pip install -r linux/arm64/bridge-requirements.txt
           python tools/prepare_mobile_vm_test.py --linux-source . --upstream build-artifacts/upstream --output build-artifacts/vm --sanitize --test
           python tools/build_sfc_native_fixture.py

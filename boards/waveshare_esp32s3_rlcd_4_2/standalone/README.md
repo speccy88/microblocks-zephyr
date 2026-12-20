@@ -1,6 +1,6 @@
 # Standalone graphical MicroBlocks
 
-This target combines pinned Zephyr, the Arduino API, SmallVM v417 and the real
+This target combines pinned Zephyr, the Arduino API, SmallVM v430 and the real
 MicroBlocks 2.5.8 GP editor. The board serves compressed editor assets from
 flash; compilation runs in the computer's browser and bytecode travels over an
 direct binary WebSocket. The user's private-LAN mode needs no application code
@@ -18,6 +18,7 @@ ArduinoCore-API 1.5.2 blobs. Prepare that checkout with
 Substitute absolute paths to those local sources:
 
 ```sh
+python3 tools/stage_smallvm.py /path/to/verified-smallvm-v430 --fetch
 export ZEPHYR_BASE=/path/to/workspace/zephyr
 export ZEPHYR_SDK_INSTALL_DIR=/path/to/zephyr-sdk-1.0.1
 export CMAKE_BUILD_PARALLEL_LEVEL=4
@@ -25,7 +26,7 @@ west build -b esp32s3_rlcd_4_2/esp32s3/procpu -d build/standalone \
   /path/to/microblocks-zephyr/boards/waveshare_esp32s3_rlcd_4_2/standalone -- \
   -DEXTRA_CONF_FILE= \
   -DZEPHYR_EXTRA_MODULES=/path/to/prepared/arduino-api \
-  -DSMALLVM_SOURCE_DIR=/path/to/verified-smallvm-v417 \
+  -DSMALLVM_SOURCE_DIR=/path/to/verified-smallvm-v430 \
   -DIDE_SOURCE_DIR=/path/to/verified-ide-2.5.8
 ```
 

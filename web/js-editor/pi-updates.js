@@ -3,14 +3,15 @@
 (function(root){
     'use strict';
     const MAX=64*1024*1024,installed=new WeakSet();
-    const compatible=version=>version===417;
+    const compatible=version=>version===430;
     function installVersionPolicy(Connection,notify){
         if(installed.has(Connection))return;
         if(typeof Connection?.prototype?.checkVmVersion!=='function')throw Error('Review changed VM version hook');
         Connection.prototype.checkVmVersion=async function(){
-            if(this.vmVersion==null)return false;
-            if(!compatible(this.vmVersion)){notify('Version native v'+this.vmVersion+' non validée pour ce port Pi. Version validée : v417.');if(typeof this.disconnect==='function')this.disconnect();}
-            return false;
+            if(this.vmVersion==null||compatible(this.vmVersion))return false;
+            notify('Version native v'+this.vmVersion+' incompatible avec cet éditeur. Le Pi requiert la version v430.');
+            if(typeof this.disconnect==='function')this.disconnect();
+            return true; // Stop the 3.0.5 connection handshake before the automatic download.
         };
         installed.add(Connection);
     }
@@ -61,7 +62,7 @@
         const response=await fetch('/api/pi/update',{cache:'no-store'});
         if(!response.ok)throw Error('Le gestionnaire de mise à jour du Pi est indisponible.');
         currentStatus=await response.json();
-        $('pi-update-version').textContent='SmallVM installé : v'+currentStatus.current_vm_version+' · Version validée pour le Pi : v417.';
+        $('pi-update-version').textContent='SmallVM installé : v'+currentStatus.current_vm_version+' · Version requise pour le Pi : v430.';
         $('pi-update-check').disabled=!currentStatus.upload_enabled;
         $('pi-update-github-check').disabled=!currentStatus.upload_enabled;
         $('pi-update-policy').textContent=currentStatus.native_install_enabled?
@@ -92,7 +93,7 @@
         if(dialog)return;
         dialog=document.createElement('dialog');dialog.id='pi-update-dialog';dialog.className='pi-update-dialog';
         dialog.innerHTML='<button type="button" id="pi-update-close">Fermer</button><h2>Mise à jour du SmallVM du Pi</h2>'+
-            '<p id="pi-update-version"></p><p>La version amont de l’éditeur peut être v421. Elle ne constitue pas une version Linux ARM64 validée pour ce port.</p>'+
+            '<p id="pi-update-version"></p><p>Utilisez uniquement un paquet Linux ARM64 construit pour ce port du SmallVM.</p>'+
             '<p id="pi-update-policy"></p><section aria-label="Versions GitHub"><p>Versions du port Linux ARM64 : <a href="https://github.com/speccy88/microblocks-zephyr/releases" target="_blank" rel="noopener noreferrer">speccy88/microblocks-zephyr</a>.</p>'+
             '<p>Les versions officielles MicroBlocks pour les autres cartes ne sont pas des mises à jour de ce port.</p><label><input id="pi-update-github-previews" type="checkbox"> Inclure les préversions</label>'+
             '<button id="pi-update-github-check" type="button">Rechercher sur GitHub</button><p id="pi-update-github-result" role="status"></p>'+
@@ -104,8 +105,8 @@
             '<p id="pi-update-status" role="status" aria-live="polite"></p><p id="pi-update-review"></p><button id="pi-update-install" type="button" disabled>Installer cette version</button>';
         document.body.append(dialog);
         $('pi-update-close').onclick=()=>dialog.close();
-        dialog.addEventListener('focusin',()=>{GP.delegateKeyboardEvents=true;});
-        dialog.addEventListener('close',()=>{GP.delegateKeyboardEvents=keyboardBefore;client.close();});
+        dialog.addEventListener('focusin',()=>{MB.delegateKeyboardEvents=true;});
+        dialog.addEventListener('close',()=>{MB.delegateKeyboardEvents=keyboardBefore;client.close();});
         $('pi-update-github-check').onclick=async()=>{
             const button=$('pi-update-github-check');button.disabled=true;$('pi-update-github-choose').disabled=true;$('pi-update-github-choice').disabled=true;
             $('pi-update-install').disabled=true;review=null;$('pi-update-review').textContent='';
@@ -141,7 +142,7 @@
             }catch(error){status(error.message);}
         };
     }
-    async function open(){create();keyboardBefore=GP.delegateKeyboardEvents;GP.delegateKeyboardEvents=true;dialog.showModal();status('Lecture de l’état du Pi…');try{await refresh();}catch(error){status(error.message);}}
+    async function open(){create();keyboardBefore=MB.delegateKeyboardEvents;MB.delegateKeyboardEvents=true;dialog.showModal();status('Lecture de l’état du Pi…');try{await refresh();}catch(error){status(error.message);}}
     root.MicroBlocksPiUpdates={...api,open};
     installVersionPolicy(MB_Connection,text=>MB_editor.inform(text,'SmallVM du Pi'));
     const attach=()=>{const menu=$('iphone-menu-panel');const save=$('iphone-save');if(!save||$('pi-update-open'))return;

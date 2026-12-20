@@ -32,8 +32,8 @@ class CandidatePackage(unittest.TestCase):
 
     def test_reproducible_bytes_and_checksum(self):
         a = self.work / 'a.tar.gz'; b = self.work / 'b.tar.gz'
-        first = module.package(self.fixture(), b'MPL-2.0 fixture', a, 'v417-test', epoch=1234)
-        second = module.package(self.fixture(), b'MPL-2.0 fixture', b, 'v417-test', epoch=1234)
+        first = module.package(self.fixture(), b'MPL-2.0 fixture', a, 'v430-test', epoch=1234)
+        second = module.package(self.fixture(), b'MPL-2.0 fixture', b, 'v430-test', epoch=1234)
         self.assertEqual(first, second)
         self.assertEqual(a.read_bytes(), b.read_bytes())
         self.assertTrue(a.with_name(a.name + '.sha256').read_text().startswith(first))
@@ -43,12 +43,12 @@ class CandidatePackage(unittest.TestCase):
 
     def test_foreign_binary_rejected(self):
         with self.assertRaises(ValueError):
-            module.package(b'#!/bin/sh\n', b'MPL-2.0', Path('unused'), 'v417-test')
+            module.package(b'#!/bin/sh\n', b'MPL-2.0', Path('unused'), 'v430-test')
 
     def test_python_updater_capability_requires_native_entries(self):
-        with self.assertRaises(ValueError):module.package(self.fixture(),b'MPL-2.0',self.work/'missing.tar.gz','v417-python',python_extensions=True)
+        with self.assertRaises(ValueError):module.package(self.fixture(),b'MPL-2.0',self.work/'missing.tar.gz','v430-python',python_extensions=True)
         binary=self.fixture()+b'pythonConfigured\0pythonBegin\0pythonJSON\0'
-        target=self.work/'python.tar.gz';module.package(binary,b'MPL-2.0',target,'v417-python',python_extensions=True)
+        target=self.work/'python.tar.gz';module.package(binary,b'MPL-2.0',target,'v430-python',python_extensions=True)
         with tarfile.open(target) as archive:
             self.assertEqual(json.loads(archive.extractfile('manifest.json').read())['capabilities'],['python-extensions'])
 
@@ -59,14 +59,14 @@ class CandidatePackage(unittest.TestCase):
     def test_existing_file_not_overwritten(self):
         target = self.work / 'keep'; target.write_bytes(b'keep')
         with self.assertRaises(FileExistsError):
-            module.package(self.fixture(), b'MPL-2.0', target, 'v417-test')
+            module.package(self.fixture(), b'MPL-2.0', target, 'v430-test')
         self.assertEqual(target.read_bytes(), b'keep')
 
     def test_existing_checksum_not_overwritten(self):
         target = self.work / 'package.tar.gz'
         checksum = target.with_name(target.name + '.sha256'); checksum.write_bytes(b'keep')
         with self.assertRaises(FileExistsError):
-            module.package(self.fixture(), b'MPL-2.0', target, 'v417-test')
+            module.package(self.fixture(), b'MPL-2.0', target, 'v430-test')
         self.assertEqual(checksum.read_bytes(), b'keep')
         self.assertFalse(target.exists())
 

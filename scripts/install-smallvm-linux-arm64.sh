@@ -52,7 +52,9 @@ with tarfile.open(archive, 'r:gz') as bundle:
     if any(not m.isfile() or m.size > 32 * 1024 * 1024 for m in members) or sum(m.size for m in members) > 64 * 1024 * 1024:
         raise SystemExit('Unsupported package member or size')
     metadata = json.load(bundle.extractfile('manifest.json'))
-    if metadata.get('version') != version or metadata.get('architecture') != 'linux-aarch64' or metadata.get('source_commit') != '2071df569623ba9cdcd6f8106b61796e047df38b':
+    if (metadata.get('version') != version or metadata.get('architecture') != 'linux-aarch64'
+            or metadata.get('vm_version') != 430
+            or metadata.get('source_commit') != 'b8b0b5ab18e74a36ae76962f0eb43ca30d644325'):
         raise SystemExit('Package identity/source mismatch')
     binary = bundle.extractfile('smallvm').read()
     if len(binary) < 64 or binary[:6] != b'\x7fELF\x02\x01' or struct.unpack_from('<H', binary, 18)[0] != 183:

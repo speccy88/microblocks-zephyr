@@ -90,7 +90,7 @@ def child_discovery(directory, name, pid):
     finally:
         os.close(fd)
     if (not isinstance(record, dict) or type(record.get('pid')) is not int or record['pid'] != pid
-            or record.get('transport') != 'pty' or record.get('vm_version') != 417 or record.get('network_listener') is not False):
+            or record.get('transport') != 'pty' or record.get('vm_version') != 430 or record.get('network_listener') is not False):
         raise RuntimeError('Discovery does not belong to the newly spawned VM')
     return record
 

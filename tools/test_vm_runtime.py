@@ -64,7 +64,7 @@ def main():
         report['backend']=json.loads((work/'backend-stdout').read_text().strip().splitlines()[-1])
         report.update(compiler=str(compiler),compiler_warnings=build.stderr,
             adapter_sha256=hashlib.sha256((board/'smallvm/src/generic_primitives.c').read_bytes()).hexdigest(),
-            source_commit='2071df569623ba9cdcd6f8106b61796e047df38b',
+            source_commit=json.loads((prepared/'provenance.json').read_text())['source_commit'],
             hardware_claim='None: drivers are mocked; physical outputs and external wiring are untested')
         if args.evidence:
             args.evidence.parent.mkdir(parents=True,exist_ok=True)

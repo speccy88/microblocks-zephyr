@@ -1,4 +1,4 @@
-"""Audited v417 persistence migration to the LP64 arena, retaining 32-bit records."""
+"""Audited v430 persistence migration to the LP64 arena, retaining 32-bit records."""
 # SPDX-License-Identifier: MPL-2.0
 
 

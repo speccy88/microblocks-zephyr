@@ -9,7 +9,7 @@ async function main(){
  const receipt=JSON.parse(fs.readFileSync(path.join(folder,'target-library-source.json')));
  const h=load(folder,{readback:false,Socket:class{constructor(){throw Error('Network forbidden');}}});
  h.set('bundle',receipt.bundle);await h.evaluate('MB_Files.initialize().then(()=>MB_editor.openLibraryFile(bundle))');
- h.evaluate('MB_editor.codeManager.assignFunctionIDs()');
+ h.evaluate('MB_editor.codeManager.assignFunctionIDs([])');
  const functions=h.evaluate('MB_editor.project.allFunctions().map(f=>({name:f.functionName,bytes:MB_editor.codeManager.compiledBytesFor(f).length}))');
  assert.equal(functions.length,82);assert(functions.every(f=>f.bytes>0&&f.bytes<1000));
  assert.deepEqual(Array.from(functions,f=>f.name),receipt.function_names);
@@ -24,14 +24,14 @@ async function main(){
  for(const module of receipt.modules){
   const single=load(folder,{readback:false,Socket:class{constructor(){throw Error('Network forbidden');}}});
   single.set('one','Libraries/P2/'+module+'.ubl');await single.evaluate('MB_Files.initialize().then(()=>MB_editor.openLibraryFile(one))');
-  single.evaluate('MB_editor.codeManager.assignFunctionIDs()');
+  single.evaluate('MB_editor.codeManager.assignFunctionIDs([])');
   const required=new Set([module]);
   function dependencies(name){for(const dep of receipt.library_dependencies[name]){if(!required.has(dep)){required.add(dep);dependencies(dep);}}}
   dependencies(module);
   assert.deepEqual(Array.from(single.evaluate('Array.from(MB_editor.project.libraries.keys()).sort()')),[...required].sort());
   assert(single.evaluate('MB_editor.project.allFunctions().every(f=>MB_editor.codeManager.compiledBytesFor(f).length>0)'));
  }
- old.evaluate('MB_editor.codeManager.assignFunctionIDs();globalThis.savedP2IDs=JSON.stringify(Array.from(MB_editor.codeManager.functionChunkIDs));globalThis.savedP2Functions=new Map(MB_editor.project.allFunctions().map(f=>[f.functionName,f]));globalThis.dispatchEvent=()=>{};');
+ old.evaluate('MB_editor.codeManager.assignFunctionIDs([]);globalThis.savedP2IDs=JSON.stringify(Array.from(MB_editor.codeManager.functionChunkIDs));globalThis.savedP2Functions=new Map(MB_editor.project.allFunctions().map(f=>[f.functionName,f]));globalThis.dispatchEvent=()=>{};');
  old.evaluate(fs.readFileSync(path.join(folder,'target-blocks.js'),'utf8'));
  await old.evaluate('MicroBlocksTargetBlocks.ensure(MB_editor)');
  assert.equal(old.evaluate('MB_editor.project.libraryNamed("P2 Hardware")'),null);
@@ -55,7 +55,7 @@ async function main(){
    MB_editor.project.libraries.delete('P2 Hardware');
    savedNames.forEach((name,index)=>{const lib=new MB_Module(name);MB_editor.project.libraries.set(name,lib);
     if(index===0){lib.functions=original.functions;lib.blockSpecs=original.blockSpecs;lib.blockList=original.blockList;lib.choices=original.choices;}});
-   MB_editor.codeManager.assignFunctionIDs();
+   MB_editor.codeManager.assignFunctionIDs([]);
    globalThis.savedIDs=JSON.stringify(Array.from(MB_editor.codeManager.functionChunkIDs));
    globalThis.savedFunctions=new Map(MB_editor.project.allFunctions().map(f=>[f.functionName,f]));
    globalThis.savedLibraries=new Map(MB_editor.project.libraries);globalThis.dispatchEvent=()=>{};`);
@@ -70,7 +70,7 @@ async function main(){
   const refreshed=Array.from(saved.evaluate('MB_editor.project.allFunctions().map(f=>f.functionName)'));
   assert.equal(refreshed.length,82);assert.equal(new Set(refreshed).size,82);
   assert(saved.evaluate('MicroBlocksJSProfile.target_library_modules.every(name=>MB_editor.project.libraryNamed(name))'));
-  saved.evaluate('MB_editor.codeManager.assignFunctionIDs()');
+  saved.evaluate('MB_editor.codeManager.assignFunctionIDs([])');
   assert(saved.evaluate('MB_editor.project.allFunctions().every(f=>MB_editor.codeManager.compiledBytesFor(f).length>0)'));
  }
  const groupedProgram=compile(folder,source+'\n'+grouped);

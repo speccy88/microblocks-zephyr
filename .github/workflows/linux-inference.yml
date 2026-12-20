@@ -37,8 +37,8 @@ jobs:
       - name: Fetch the exact VM and editor sources
         run: |
           git init build-artifacts/upstream
-          git -C build-artifacts/upstream remote add origin https://codeberg.org/MicroBlocks/smallvm.git
-          git -C build-artifacts/upstream fetch --no-tags --depth=1 origin 2071df569623ba9cdcd6f8106b61796e047df38b 5564b1e42d6790360450ebf11c9eb33a1c6877f2
+          git -C build-artifacts/upstream remote add origin https://github.com/djzrs/smallvm-frok.git
+          git -C build-artifacts/upstream fetch --no-tags --depth=1 origin b8b0b5ab18e74a36ae76962f0eb43ca30d644325
       - name: Build the real native VM and compile the shared high-level example
         run: |
           python3 linux/arm64/build.py --upstream build-artifacts/upstream --output build-artifacts/inference-native --test

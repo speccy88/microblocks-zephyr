@@ -115,7 +115,7 @@ class LanEditor:
         if request.path == '/api/pi/update':
             import json
             status = self.updates.status() if self.updates is not None else {
-                'target': 'raspberry-pi5', 'current_vm_version': 417, 'supported_vm_versions': [417],
+                'target': 'raspberry-pi5', 'current_vm_version': 430, 'supported_vm_versions': [430],
                 'upload_enabled': False, 'native_install_enabled': False,
                 'update': {'state': 'idle'}, 'reason': 'Managed native updater is not configured'}
             return self.backend.response(HTTPStatus.OK, json.dumps(status).encode(), 'application/json')

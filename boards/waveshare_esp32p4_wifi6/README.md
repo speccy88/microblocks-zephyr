@@ -1,6 +1,8 @@
 # Waveshare ESP32-P4-WIFI6 - native Zephyr camera and audio
 
-Required architecture: native Zephyr, SmallVM v417, portable image primitives,
+The source targets SmallVM v430. Physical results below describe the v417 build.
+
+Required architecture: native Zephyr, SmallVM, portable image primitives,
 and a P4 video driver. Future ArduinoCore-Zephyr compatibility is a goal;
 arbitrary Arduino library support is not assumed. Real IMX219 capture,
 resize/grayscale/RGB888 preprocessing and export passed on native Zephyr.

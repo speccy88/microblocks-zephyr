@@ -47,7 +47,7 @@ async function main() {
             await until(() => connection.isConnected());
             await connection.sendMsg('pingMsg'); await until(() => connection.lastPingRecvMSecs > 0);
             await connection.sendMsg('getVersionMsg'); await until(() => connection.vmVersion != null);
-            assert.equal(connection.vmVersion, 417);
+            assert.equal(connection.vmVersion, 430);
             if (mode === 'upload' && pass === 0) {
                 assert.equal(await connection.codeManager.storeChunkOnBoard(0, [2, ...code], crc), true);
             }

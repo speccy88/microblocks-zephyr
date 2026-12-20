@@ -20,8 +20,8 @@ import unittest
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPT = REPO / 'scripts/install-smallvm-linux-arm64.sh'
-VERSION = 'linux-arm64-v417-test1'
-COMMIT = '2071df569623ba9cdcd6f8106b61796e047df38b'
+VERSION = 'linux-arm64-v430-test1'
+COMMIT = 'b8b0b5ab18e74a36ae76962f0eb43ca30d644325'
 
 
 class InstallerFixture(unittest.TestCase):
@@ -34,13 +34,13 @@ class InstallerFixture(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
-    def archive(self, *, version=VERSION, payload=b'', architecture='linux-aarch64', commit=COMMIT, machine=183, extra=None, omit=None, duplicate=False, symlink=False):
+    def archive(self, *, version=VERSION, payload=b'', architecture='linux-aarch64', commit=COMMIT, vm=430, machine=183, extra=None, omit=None, duplicate=False, symlink=False):
         binary = bytearray(64)
         binary[:6] = b'\x7fELF\x02\x01'
         struct.pack_into('<H', binary, 18, machine)
         files = {
             'smallvm': bytes(binary) + payload,
-            'manifest.json': json.dumps({'version': version, 'architecture': architecture, 'source_commit': commit}).encode(),
+            'manifest.json': json.dumps({'version': version, 'architecture': architecture, 'source_commit': commit, 'vm_version': vm}).encode(),
             'LICENSE': b'MPL-2.0 test fixture; no executable implementation\n',
         }
         if extra:
@@ -78,6 +78,11 @@ class InstallerVerification(InstallerFixture):
         self.assertFalse((self.work / 'prefix').exists())
         self.assertFalse((self.work / 'programs').exists())
 
+    def test_old_vm_version_rejected_even_with_current_source_id(self):
+        result = self.run_installer(self.archive(vm=417))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('identity/source mismatch', result.stderr)
+
     def test_checksum_failure(self):
         result = self.run_installer(self.archive(), digest='0' * 64)
         self.assertNotEqual(result.returncode, 0)
@@ -112,7 +117,7 @@ class InstallerVerification(InstallerFixture):
         self.assertNotEqual(self.run_installer(self.archive(), version='latest').returncode, 0)
 
     def test_version_shell_injection_rejected(self):
-        result = self.run_installer(self.archive(), version='v417;touch bad')
+        result = self.run_installer(self.archive(), version='v430;touch bad')
         self.assertNotEqual(result.returncode, 0)
 
     def test_repeated_verification_preserves_existing_program(self):

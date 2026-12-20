@@ -1,4 +1,4 @@
-"""Native v417 package review and guarded managed-runtime update transactions.
+"""Native v430 package review and guarded managed-runtime update transactions.
 
 No firmware flashing, arbitrary URLs, shell fragments or system service changes.
 Review does not execute the package. Apply stays disabled unless the managed
@@ -20,7 +20,7 @@ import uuid
 import zlib
 
 MAX_UPLOAD = 64 * 1024 * 1024
-SOURCE = '2071df569623ba9cdcd6f8106b61796e047df38b'
+SOURCE = 'b8b0b5ab18e74a36ae76962f0eb43ca30d644325'
 SHA = re.compile(r'[a-f0-9]{64}')
 VERSION = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,63}')
 REJECTED_NATIVE_SHA256 = frozenset({
@@ -108,9 +108,9 @@ def review_archive(path, expected):
                     or any(not isinstance(value, str) or not re.fullmatch(r'[a-z][a-z0-9._-]{0,63}', value) for value in capabilities)
                     or len(capabilities) != len(set(capabilities))):
                 raise UpdateError('Invalid native capability manifest')
-            if (metadata.get('architecture') != 'linux-aarch64' or metadata.get('vm_version') != 417
+            if (metadata.get('architecture') != 'linux-aarch64' or metadata.get('vm_version') != 430
                     or metadata.get('source_commit') != SOURCE):
-                raise UpdateError('This Pi port accepts tested native ARM64 v417 packages; upstream v421 is not validated here')
+                raise UpdateError('This Pi port requires native ARM64 v430 packages built from the pinned source')
             stream = archive.extractfile('smallvm')
             header = stream.read(64)
             if len(header) < 64 or header[:6] != b'\x7fELF\x02\x01' or struct.unpack_from('<H', header, 18)[0] != 183:
@@ -131,7 +131,7 @@ def review_archive(path, expected):
     if port_commit is not None and (not isinstance(port_commit, str) or not re.fullmatch(r'[a-f0-9]{40}', port_commit)):
         raise UpdateError('Invalid port commit provenance')
     return {'port_commit': port_commit, 'version': version, 'sha256': expected, 'binary_sha256': binary_hash.hexdigest(),
-        'vm_version': 417, 'architecture': 'linux-aarch64', 'bytes': meta.st_size, 'capabilities': capabilities}
+        'vm_version': 430, 'architecture': 'linux-aarch64', 'bytes': meta.st_size, 'capabilities': capabilities}
 
 
 def begin_boot(root):
@@ -167,7 +167,7 @@ def confirm_boot(root):
     if pending.exists():
         journal = json.loads(pending.read_text())
         atomic_json(root / 'updates/state.json', {'state': 'complete', 'version': journal['version'],
-            'sha256': journal['sha256'], 'vm_version': 417})
+            'sha256': journal['sha256'], 'vm_version': 430})
         pending.unlink()
 
 
@@ -190,8 +190,8 @@ class BrowserUpdater:
         if (self.directory / 'state.json').exists():
             state = json.loads((self.directory / 'state.json').read_text())
         return {'target': 'raspberry-pi5', 'current_vm_version': config['vm_version'],
-            'current_release': config.get('release_version', 'Pi v417'),
-            'supported_vm_versions': [417], 'native_install_enabled': self.allow_apply,
+            'current_release': config.get('release_version', 'Pi v430'),
+            'supported_vm_versions': [430], 'native_install_enabled': self.allow_apply,
             'upload_enabled': True, 'update': state}
 
     async def install(self, archive, metadata):

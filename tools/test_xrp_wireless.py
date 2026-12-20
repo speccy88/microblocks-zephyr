@@ -21,7 +21,8 @@ class XRPWirelessVM(VM):
         try:
             start=len(self.events);self.short(12)
             version=self.wait(lambda e:e[:2]==(22,0),after=start)[2].decode('utf8').lstrip('\x02')
-            if version!='v417 XRP RP2350 Zephyr (actuators locked)':
+            if version not in ('v430 XRP RP2350 Zephyr (actuators locked)',
+                               'v417 XRP RP2350 Zephyr (actuators locked)'):
                 raise RuntimeError('Expected locked production XRP SmallVM')
             self.version=version
         except BaseException:self.close();raise

@@ -30,22 +30,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Checkout frozen GP baseline
-        uses: actions/checkout@v4
-        with:
-          ref: 6e2b4f9c0687006ac04a5d9a1bb14c265193cb3d
-          path: .gp-stable-source
-          persist-credentials: false
-      - name: Checkout approved Linux target source
-        uses: actions/checkout@v4
-        with:
-          ref: 2c060b7f4e9153dd7213d9b7c2a479810577eb51
-          path: .linux-target-source
-          persist-credentials: false
-      - name: Build stable portal with isolated Linux target previews
-        run: python .gp-stable-source/tools/build_pages_linux_preview.py --linux-repo .linux-target-source --ide-source ${{ runner.temp }}/ide-source --output build-artifacts/pages --fetch
-      - name: Add reviewed JavaScript preview without changing GP
-        run: python tools/add_js_preview.py --gp-site build-artifacts/pages --archive ${{ runner.temp }}/js-preview.zip --fetch
+      - name: Rebuild the reviewed profiles with the pinned pilot editor
+        run: python tools/prepare_mobile_editor.py --archive ${{ runner.temp }}/js-preview.zip --output build-artifacts/pages --full-site --fetch
       - name: Publish JavaScript with current target blocks and omit GP editors
         run: python tools/promote_js_portal.py --site build-artifacts/pages
       - name: Add shared touch editor and phone layout offer

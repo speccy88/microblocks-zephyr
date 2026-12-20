@@ -66,8 +66,11 @@ def browser_test(url, output, executable=None):
             assert page.locator('#iphone-address').input_value() == '127.0.0.1'
             assert page.locator('#iphone-address').get_attribute('readonly') is not None
             page.locator('#iphone-open').click()
-            page.wait_for_function('MB_connection.connectedToBoard() && MB_connection.vmVersion===417')
+            page.wait_for_function('MB_connection.connectedToBoard() && MB_connection.vmVersion===430')
             page.wait_for_function('!document.querySelector(".iphone-connect-sheet").open')
+            # The initial sync can still write chunks and reset the VM after
+            # the version arrives. Use the same readiness gate as a user.
+            page.wait_for_function('!document.querySelector(".iphone-toolbar .top-bar__controls-run").disabled')
             if attempt == 0:
                 page.evaluate('''async () => {
                     await MB_editor.openProjectFromString("projectName 'Browser VM'\\nmodule 'main'\\nscript 40 60 (+ 20 22)\\n",'Browser VM.ubp');
@@ -102,7 +105,7 @@ def browser_test(url, output, executable=None):
         for interrupted in [True,False]:
             page.get_by_role('button', name='Connect board', exact=True).click()
             page.locator('#iphone-open').click()
-            page.wait_for_function('MB_connection.connectedToBoard() && MB_connection.vmVersion===417')
+            page.wait_for_function('MB_connection.connectedToBoard() && MB_connection.vmVersion===430')
             page.wait_for_function('!document.querySelector(".iphone-connect-sheet").open')
             if interrupted:
                 page.evaluate('testSockets.at(-1).close(3001,"Owned test link interruption")')
@@ -112,7 +115,7 @@ def browser_test(url, output, executable=None):
         page.screenshot(path=str(output/'real-vm-workspace.png'))
         assert not errors, errors
         report={'environment':'desktop Chromium and native SmallVM over loopback', 'browser':browser.version,
-                'real_browser_websocket':True,'actual_compiler':True,'vm_version':417,'result':42,
+                'real_browser_websocket':True,'actual_compiler':True,'vm_version':430,'result':42,
                 'crc_upload_readback':True,'stop_reconnect':True,'foreign_origin_rejected':True,
                 'interrupted_link_recovered':True,'headless_display_cleanup_overlay':True,
                 'native_ios_bridge':False,'physical_board':False,'physical_iphone':False,'page_errors':errors}

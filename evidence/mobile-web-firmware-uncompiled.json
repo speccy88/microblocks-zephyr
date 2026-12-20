@@ -2,19 +2,25 @@
   "firmware_compiled": false,
   "flashed": false,
   "historical_report": "evidence/2026-10-18/fruit-jam/target-build-verification.json",
-  "reason": "Optional mobile asset build argument and root chooser; no current firmware build or hardware acceptance is claimed.",
+  "reason": "Pending Zephyr build includes the optional mobile asset selection, SmallVM v430 preparation and version reporting. Hardware results remain tied to the v417 baseline.",
   "changes": {
     "boards/adafruit_fruit_jam/smallvm/CMakeLists.txt": {
       "compiled_baseline_sha256": "1943171b3dc922f5335f0aa4c77271d272752148076e2b9fbe6f376fcc724c14",
-      "current_sha256": "90a2d0ba523d95f7b0368e6358ce92fb6cc333f6f6705a9634922a87023be19b"
+      "current_sha256": "201566d697129146c03e1f5e996549e6f56d2892df80793c9c13d6c50a809d81",
+      "mobile_only_sha256": "90a2d0ba523d95f7b0368e6358ce92fb6cc333f6f6705a9634922a87023be19b"
     },
     "boards/adafruit_fruit_jam/smallvm/src/network_server.c": {
       "compiled_baseline_sha256": "fbaf8174b732a64639a15970e20e609bbdf0241d7191a147281c941bd802e42d",
-      "current_sha256": "70b5281127bec39fd5f6c990b2599be53c73df4f62f47e783c541ac6c592d936"
+      "current_sha256": "dbfb34c33d18c729f1b1b6bc43efc7fd53eec9c7f542eb6d7ad91f1c146480a4",
+      "mobile_only_sha256": "70b5281127bec39fd5f6c990b2599be53c73df4f62f47e783c541ac6c592d936"
     },
     "tools/package_fruit_jam_ide.py": {
       "compiled_baseline_sha256": "132d9de45090e29b1e1654c9140898f2fa58172b0c866a9ef62754b646d6bfee",
       "current_sha256": "593f4d4722169fd296bd59ee1f919c76b3aaf28b3b2279fcdeba1598880e3267"
+    },
+    "tools/prepare_smallvm.py": {
+      "compiled_baseline_sha256": "18314ae48f2fb815a3fe9371f2d7bd74ad1047f3d3d752f0d8974c798cc6f756",
+      "current_sha256": "f0f0fa55ec41d5090f1153dc16701c870e45c6ebf6d4f1a1412b69762b5ebe56"
     }
   }
 }

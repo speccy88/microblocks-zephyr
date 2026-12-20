@@ -48,7 +48,7 @@ def main():
             if result.returncode:
                 raise RuntimeError(result.stdout + result.stderr)
             report = json.loads(result.stdout.strip().splitlines()[-1])
-            assert report['protocol']['protocol_peer'] == 'real native SmallVM v417 via loopback'
+            assert report['protocol']['protocol_peer'] == 'real native SmallVM v430 via loopback'
             args.evidence.parent.mkdir(parents=True, exist_ok=True)
             args.evidence.write_text(json.dumps(report, indent=2) + '\n')
             print(json.dumps(report))

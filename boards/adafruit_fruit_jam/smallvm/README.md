@@ -1,6 +1,7 @@
 # Fruit Jam initial USB/SmallVM application
 
-**Cross-build, mock VM and the physical USB/VM baseline pass.**
+New builds target SmallVM v430. Its 32-bit simulated VM checks pass.
+The cross-build and physical USB/VM results below describe v417.
 The native network/IDE image was programmed and verified with authorized SWD access.
 Its linker allocation is 3,627,708 bytes of flash and 253,808 bytes of internal
 RAM; runtime usage has not been measured. Graphical arithmetic/editing work
@@ -12,7 +13,7 @@ a retained C6 association without a reset or credential replay. See
 ELF and UF2 inspection identify RP2350 ARM Secure images.
 See the [build evidence](../../../evidence/2026-10-18/fruit-jam/target-build-verification.json).
 
-This is an out-of-tree `adafruit_fruit_jam/rp2350b/m33_0` target, pinned to Zephyr
+The tested image used an out-of-tree `adafruit_fruit_jam/rp2350b/m33_0` target, pinned to Zephyr
 `a915b2f12675b48b16d56653ea145dcd8f20cbbf` and verified SmallVM v417
 `2071df569623ba9cdcd6f8106b61796e047df38b`. It uses internal SRAM; PSRAM is absent
 from the memory map. No substitute board has been used.
@@ -108,13 +109,14 @@ export PATH="$PWD/.venv/bin:$PWD/tools/host/usr/bin:$PATH"
 export ZEPHYR_BASE="$PWD/zephyr"
 export ZEPHYR_SDK_INSTALL_DIR="$PWD/tools/zephyr-sdk-1.0.1"
 export CMAKE_BUILD_PARALLEL_LEVEL=4
+python "$repo/tools/stage_smallvm.py" "$task/upstream-smallvm-v430-snapshot" --fetch
 python "$repo/tools/prepare_fruit_jam_arduino.py" \
   --source references/arduino-api --output build/arduino-fruit-jam-cbridge
 west build -b adafruit_fruit_jam/rp2350b/m33_0 -d build/fruit-jam \
   "$repo/boards/adafruit_fruit_jam/smallvm" -- \
   -DZEPHYR_EXTRA_MODULES="$PWD/build/arduino-fruit-jam-cbridge" \
   -DFRUIT_JAM_ARDUINO_DIR="$PWD/build/arduino-fruit-jam-cbridge" \
-  -DSMALLVM_SOURCE_DIR="$task/upstream-smallvm-v417-snapshot" \
+  -DSMALLVM_SOURCE_DIR="$task/upstream-smallvm-v430-snapshot" \
   -DIDE_SOURCE_DIR="$task/upstream-ide-2.5.8"
 ```
 
@@ -127,9 +129,9 @@ These use simulated hardware, not Zephyr USB/GPIO drivers.
 
 ```sh
 python "$repo/tools/test_fruit_jam_vm.py" \
-  --source "$task/upstream-smallvm-v417-snapshot" \
+  --source "$task/upstream-smallvm-v430-snapshot" \
   --wasi-sdk "$PWD/tools/wasi/opt/wasi-sdk" \
-  --evidence "$repo/evidence/2026-10-18/fruit-jam/vm-harness.json"
+  --evidence "$repo/build-artifacts/fruit-jam-v430.json"
 ```
 
 The [physical USB baseline](../../../evidence/2026-10-18/fruit-jam/physical-usb-baseline.json)

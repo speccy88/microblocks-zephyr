@@ -165,7 +165,7 @@ class Runtime:
                 time.sleep(.01)
             metadata = json.loads(self.info.read_text())
             assert metadata['pid'] == self.process.pid and metadata['transport'] == 'pty'
-            assert metadata['network_listener'] is False
+            assert metadata['network_listener'] is False and metadata['vm_version'] == 430
             assert stat.S_IMODE(self.info.stat().st_mode) == 0o600
             self.wire = Wire(metadata['pty'])
             self.wire.ping()
@@ -250,6 +250,12 @@ def run(binary, repeats):
             contender = subprocess.run([str(binary), '--data-dir', str(data)], capture_output=True, text=True, timeout=5)
             assert contender.returncode != 0 and runtime.info.exists()
             vm.ping(74)
+            # Check the actual interpreter reply as well as the host discovery file.
+            start = len(vm.events)
+            vm.short(12, 0)
+            version = vm.wait(lambda e: e[:2] == (22, 0), start)[2]
+            assert version == b'\x02v430 Linux ARM64', version
+            checks['version_reply'] = version[1:].decode('ascii')
             checks['exclusive_data_owner'] = True
             checks['idle_resources'] = idle_metrics(runtime.process)
             vm.short(14, 1)
@@ -272,6 +278,15 @@ def run(binary, repeats):
             assert vm.reporter(0) == 13
             vm.upload(0, reporter, 2)
             checks['live_edit_result'] = 13
+            # The 3.0.5 editor renders these v430 say-message markers as
+            # Boolean switches. Compile the two immediate tags into one say.
+            say = words([op(9), op(2, 4), op(2, 0), op(77, 2), 0, 0])
+            crcs[6] = vm.upload(6, say)
+            start = len(vm.events)
+            vm.short(3, 6)
+            output = vm.wait(lambda e: e[:2] == (20, 6), start)[2]
+            assert output == b'\x02' + '⊤ ⊥'.encode('utf-8'), output
+            checks['boolean_say_markers'] = True
             assignment = words([op(9), op(2, 85), op(7, 2), 0])
             crcs[1] = vm.upload(1, assignment)
             start = len(vm.events)
@@ -344,7 +359,7 @@ def run(binary, repeats):
         finally:
             if runtime is not None:
                 runtime.stop()
-    return {'result': 'PASS', 'scope': 'real SmallVM v417 on local Linux PTY; no external peripheral or graphical IDE claim', 'architecture': platform.machine(), 'binary_sha256': hashlib.sha256(binary.read_bytes()).hexdigest(), 'checks': checks}
+    return {'result': 'PASS', 'scope': 'real SmallVM v430 on local Linux PTY; no external peripheral or graphical IDE claim', 'architecture': platform.machine(), 'binary_sha256': hashlib.sha256(binary.read_bytes()).hexdigest(), 'checks': checks}
 
 
 def main():

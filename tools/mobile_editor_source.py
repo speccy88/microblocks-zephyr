@@ -1,6 +1,7 @@
 """Read the exact reviewed JS source from Git or a verified local bundle."""
 # SPDX-License-Identifier: MIT
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 import stat
@@ -41,9 +42,12 @@ def read_editor(source):
 def reviewed_archive(path):
     m = config(json.loads((ROOT / 'dependencies/js-preview-site.json').read_text()))
     path = Path(path)
-    if path.stat().st_size != m['archive_bytes'] or sha(path.read_bytes()) != m['archive_sha256']:
+    if path.stat().st_size != m['archive_bytes']:
         raise ValueError('Reviewed JS archive hash/size mismatch')
-    with zipfile.ZipFile(path) as z:
+    data = path.read_bytes()
+    if sha(data) != m['archive_sha256']:
+        raise ValueError('Reviewed JS archive hash/size mismatch')
+    with zipfile.ZipFile(BytesIO(data)) as z:
         items = z.infolist()
         names = [i.filename for i in items]
         if len(items) != m['file_count'] or len(set(names)) != len(names) or len({n.casefold() for n in names}) != len(names):
@@ -66,32 +70,33 @@ def reviewed_archive(path):
         for item in items:
             if sha(z.read(item)) != expected[item.filename]:
                 raise ValueError('Reviewed archive file hash mismatch')
-    return m
+    return data
 
 
-def prepare_archive(path, output, fetch=False, full_site=False):
+def prepare_archive(path, output, fetch=False, full_site=False, upstream=None):
     """No execution of archived scripts; a new destination is always required."""
-    m = config(json.loads((ROOT / 'dependencies/js-preview-site.json').read_text()))
-    path, output = Path(path), Path(output)
-    if fetch and not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        download(m, path)
-    reviewed_archive(path)
-    output.mkdir(parents=True, exist_ok=False)
+    output = Path(output)
     manifest = load_manifest(MANIFEST)
-    with zipfile.ZipFile(path) as z:
-        if full_site:
-            selected = {i.filename: z.read(i) for i in z.infolist()}
-        else:
-            # The reviewed preview intentionally omits the raw upstream entry.
-            # Use the repository template, whose exact pin is checked by read_editor.
-            selected = {r['path']: ((ROOT / 'web/mobile/purejs-source.html').read_bytes()
-                        if r['path'] == 'purejs.html' and 'js-preview/waveshare/purejs.html' not in z.namelist()
-                        else z.read('js-preview/waveshare/' + r['path'])) for r in manifest['files']}
-            selected['source-manifest.json'] = MANIFEST.read_bytes()
-        for name, raw in selected.items():
-            target = output / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(raw)
+    if full_site:
+        m = config(json.loads((ROOT / 'dependencies/js-preview-site.json').read_text()))
+        path = Path(path)
+        if fetch and not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            download(m, path)
+        data = reviewed_archive(path)
+    from stage_smallvm import source_tree
+    with source_tree(upstream, fetch) as source:
+        engine = verified_files(source, manifest)
+    if full_site:
+        from refresh_js_profiles import refresh_site
+        with zipfile.ZipFile(BytesIO(data)) as z:
+            selected = refresh_site(z, engine, MANIFEST.read_bytes(), m)
+    else:
+        selected = {**engine, 'source-manifest.json': MANIFEST.read_bytes()}
+    output.mkdir(parents=True, exist_ok=False)
+    for name, raw in selected.items():
+        target = output / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw)
     read_editor(output / 'js-preview/waveshare' if full_site else output)
-    return m
+    return {'source_commit': manifest['source_commit'], 'files': len(selected)}

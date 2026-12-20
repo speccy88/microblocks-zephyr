@@ -1,0 +1,268 @@
+{
+  "upstream_repository": "https://codeberg.org/MicroBlocks/smallvm",
+  "source_repository": "https://github.com/djzrs/smallvm-frok",
+  "source_commit": "b8b0b5ab18e74a36ae76962f0eb43ca30d644325",
+  "version": "v430",
+  "license": "MPL-2.0",
+  "files": [
+    {
+      "path": "vm/blePrims.cpp",
+      "git_blob": "378bf72417f9a1627ad211519c84ca8f82474b4a",
+      "sha256": "08d8d836df30b564eb071ab191d723ed28ecfa777f44e22a4dd30f05c3367059",
+      "bytes": 25037
+    },
+    {
+      "path": "vm/bmi270config.h",
+      "git_blob": "f4c16df90113cb33c8dfb1a71bf5b526e3b21035",
+      "sha256": "7fb45fe9fb523047bbe104bf88eff1967b1e372146adb5f0997d16ed6b6d3438",
+      "bytes": 52777
+    },
+    {
+      "path": "vm/boardDefs.h",
+      "git_blob": "81f8b93f04e382d350e378c587581f926f83d981",
+      "sha256": "aa9a2779c776cb820529af6d9ad878ae4c564dca433f491485768c5df79d0690",
+      "bytes": 2123
+    },
+    {
+      "path": "vm/boardHooks.c",
+      "git_blob": "070870b72d1d1560f0dc8dd62dbc9417350a5dba",
+      "sha256": "9e88ac0ffd9e6c4c524b60a6f01ff457120a0242454d50fe339f1f9c5a44fe0f",
+      "bytes": 2962
+    },
+    {
+      "path": "vm/boardHooks.h",
+      "git_blob": "d6307f37108e37ed54cde9fbee40b4ebe9696ed9",
+      "sha256": "dc0cdf1527913c4a49607a8db4a40c5de576f77323ef838ad1506186d5699c5a",
+      "bytes": 3086
+    },
+    {
+      "path": "vm/cameraPrims.cpp",
+      "git_blob": "f7eef800a33b32fcf27036456f2338f3b3c8a079",
+      "sha256": "06cb757c821bf0c2ceceb48028bd2923088723b422b2b4e12645ef56829fd5f7",
+      "bytes": 6333
+    },
+    {
+      "path": "vm/cocubePrims.cpp",
+      "git_blob": "a6534848dcc03bf01349756cbf512ea078f85d69",
+      "sha256": "c325e8a16473bcb8687fe5281506f560f3f22dc83c86fdbaba1d0d061b290a0c",
+      "bytes": 2113
+    },
+    {
+      "path": "vm/dataPrims.c",
+      "git_blob": "53b038af6afc9e5d5b6fea542ff6f4338af46bbd",
+      "sha256": "35cd93651449e99921e64f724fd2b2266d81a6bd663dfe6064975ae20c812eea",
+      "bytes": 39005
+    },
+    {
+      "path": "vm/elfPrims.cpp",
+      "git_blob": "4aa05a8418226deb0e5a088e4222b4285d5f8995",
+      "sha256": "64480a121770fa02805deb5d7fa53993b77b8a703ce69b3dac9d055128793cd6",
+      "bytes": 2402
+    },
+    {
+      "path": "vm/encoderPrims.cpp",
+      "git_blob": "6a68dc7934c8e98306ccc97d00249af4a944ca84",
+      "sha256": "2ad14fd0b1e118b55e8ad0250be1b43843600c4d6d3e25e3b133b72d2a4d3cad",
+      "bytes": 8426
+    },
+    {
+      "path": "vm/filePrims.cpp",
+      "git_blob": "2186d7e4bfdfe8e3f32eba27ebdacd359cf1f482",
+      "sha256": "225d9335f127830de45a9b445754ce292efd85678e9f7a6d6790d3f98f1ac0a6",
+      "bytes": 13630
+    },
+    {
+      "path": "vm/fileSys.h",
+      "git_blob": "9eeafc030ce9857f16c80b1338050c018f0285ae",
+      "sha256": "6f6c5417a544c464cd63ae364d24703a1d7afdc5ec08943683f94dcfd469ace7",
+      "bytes": 502
+    },
+    {
+      "path": "vm/fileTransfer.cpp",
+      "git_blob": "c5dc3fe886b97bb324b3d3de7a005bdb40fe2230",
+      "sha256": "880cd3740e62867811bfbc6b923ae104f9d45955e337093d2e0b7aeb882dbbc7",
+      "bytes": 6061
+    },
+    {
+      "path": "vm/hidPrims.cpp",
+      "git_blob": "d657f478584326f3e73b4c89a7a192b80c94b84d",
+      "sha256": "4002ea75807495597f7ea5ca55aa9bd591310cd22ca0aa5e2dc67298111ddbb7",
+      "bytes": 4715
+    },
+    {
+      "path": "vm/hub75Prims.cpp",
+      "git_blob": "6e1b22eb5117ea302ff1a34fedd52fae4903b903",
+      "sha256": "292c2c932eb825d773cf3d6adb2204973b16981a08916a9089a3d4a606e9bbab",
+      "bytes": 12482
+    },
+    {
+      "path": "vm/ideComm.cpp",
+      "git_blob": "971134022665949adc9606b6952944083d92da79",
+      "sha256": "358f969e1cebd5961c06dcfdc759d2733ce64524bb07645c49b5d02fda1da853",
+      "bytes": 25919
+    },
+    {
+      "path": "vm/interp.c",
+      "git_blob": "3bab0d61ee68b811310b2c074d9fbf594080ff88",
+      "sha256": "2e86a1869afa8caa8a4840424c95bd6c2d38351e681d21cf02d5b5bd8e6a903f",
+      "bytes": 47988
+    },
+    {
+      "path": "vm/interp.h",
+      "git_blob": "f650983a7f01ac5ef33cf848d3e82164e6029edd",
+      "sha256": "e317c83f005122d5d9cf35aa3fbfbbccdd5f69e2e342e9c8d2582b3ae4b89f6c",
+      "bytes": 17392
+    },
+    {
+      "path": "vm/ioPrims.cpp",
+      "git_blob": "4ebff08f45bfa5920d771dcccf692c8f0fb6b295",
+      "sha256": "d6e60129ba72ce0c4e583df611b935982228dc1bcf6a7c106b6f05856d456374",
+      "bytes": 117824
+    },
+    {
+      "path": "vm/jacdacPrims.cpp",
+      "git_blob": "0b0969139db1b798ff8a5eba9f7507b65962c2d1",
+      "sha256": "8433e0e461d1dd44ecd1c8ce989cf3592b571b7129db7413ddac1934e052048c",
+      "bytes": 56955
+    },
+    {
+      "path": "vm/mbFont.c",
+      "git_blob": "a8e139285667ff61c7971fc18a15a3a2a6dca956",
+      "sha256": "b4c9016189871a1fc03bbb134aa5c352eb6ba52c3d047ed27704f978727b2d92",
+      "bytes": 18877
+    },
+    {
+      "path": "vm/mem.c",
+      "git_blob": "68f33264812fe9d9730a631f1f5ae3b32c633b29",
+      "sha256": "2546630b138f3dbfa54d8b18cb98e4f74054170ddcc635cfa5933a88f3cf8cd6",
+      "bytes": 16397
+    },
+    {
+      "path": "vm/mem.h",
+      "git_blob": "9ab07cfe53194a368bcd6ed65453b1b2cae514a4",
+      "sha256": "6a0a9a74a4a7de6c335dfccbdfcb1c4e68b4eef4a7a4a75d4983e63a75c11636",
+      "bytes": 6280
+    },
+    {
+      "path": "vm/miscPrims.c",
+      "git_blob": "5bf13d67e83c2bab945bbf5892820361a9150cae",
+      "sha256": "dab3470b4f67b5dce42c463c0e6359ba058d2a27df33308e09ae7b6e3d04755b",
+      "bytes": 27261
+    },
+    {
+      "path": "vm/netPrims.cpp",
+      "git_blob": "01768d2a144f309c69a6d650bcdf3dbe4b6341f1",
+      "sha256": "c0c32b55121c209545f954da9d865fe46c897702dc575e06c3fb7af710980043",
+      "bytes": 46599
+    },
+    {
+      "path": "vm/oneWirePrims.cpp",
+      "git_blob": "33afb83513cf60e3031de99ae88de2c5f7842555",
+      "sha256": "5a774d82c29d3c3c56d7675936473c2325833b8889766788250983cee4285886",
+      "bytes": 4132
+    },
+    {
+      "path": "vm/outputPrims.cpp",
+      "git_blob": "f0aba38ef8b4f419de90854ad71fa4f392fbfc25",
+      "sha256": "b10b091be355cd96677528ee8f8fe3d2f6c7010ede37c627a41e94e7720da2bc",
+      "bytes": 56811
+    },
+    {
+      "path": "vm/persist.c",
+      "git_blob": "6ab9e32045dc5b9fb88026bce87c43e51c9e586e",
+      "sha256": "72fdbf39293a66b27107494964ef94f8f4ac4bbde1709691e60d8667ec33210f",
+      "bytes": 40311
+    },
+    {
+      "path": "vm/persist.h",
+      "git_blob": "4da50b13fb29434f72e4f20b60cb6575882d6e1d",
+      "sha256": "51dbcb3df4249cd5c66f078e8d6040e9a35e6b9502b44def7572335c41ffa3f2",
+      "bytes": 2045
+    },
+    {
+      "path": "vm/persistFile.cpp",
+      "git_blob": "6a6e3ad49c9a7d16bc468a0b9c27857913bfabf4",
+      "sha256": "28544753e415a51ca164e2dcf19c8e6aebe7e9b9183f844769133ee54a53b91a",
+      "bytes": 7102
+    },
+    {
+      "path": "vm/radioPrims.cpp",
+      "git_blob": "caade55beeed76265c89253befa50c98b573dca7",
+      "sha256": "7c89d13235baead816bc98a8ad3e83a21f11e6eb8e2ba2db140d55b4d5405815",
+      "bytes": 17281
+    },
+    {
+      "path": "vm/runtime.c",
+      "git_blob": "c8780d4dd8a814195d7c1a827f71ef37f5fdf907",
+      "sha256": "cefe609bd1262c4b8088b92a3efab818dd3c174e83f624f6734ecc229b413af5",
+      "bytes": 45669
+    },
+    {
+      "path": "vm/sdCardPrims.cpp",
+      "git_blob": "29584800fffd75f0da44e1f08914e0a266375e5d",
+      "sha256": "70dc7cfa59e94842e45b1184cedf65b2c334c91435360da32e1f8065d66bf4ec",
+      "bytes": 18565
+    },
+    {
+      "path": "vm/sdCardPrims.h",
+      "git_blob": "4b1f5a53005424d19c5fdde45e0effc846ee94d9",
+      "sha256": "48e01bf7dfd1517df2c75354fcb1e157e81fca501c6c219efea15dbab26cc014",
+      "bytes": 488
+    },
+    {
+      "path": "vm/sensorPrims.cpp",
+      "git_blob": "af200113654abf8ebcf798ac3ff40f94a1fe0672",
+      "sha256": "0cf29e0a2334b0f0f09d6f497f9364236b6f0943a7fe20e7a3956ba535677cb6",
+      "bytes": 97290
+    },
+    {
+      "path": "vm/serialPrims.cpp",
+      "git_blob": "8e2b93d248621b07060b92ec2e00484d8212a355",
+      "sha256": "a32819d955611a767848a5cbcf501190f67edcfa735fc8b1439805ce810b4813",
+      "bytes": 24566
+    },
+    {
+      "path": "vm/soundPrims.cpp",
+      "git_blob": "0bd7304c5694dd0ce163c5eaa51f72416cbf98e4",
+      "sha256": "1e52ed26b0fc504d82f40636f6d3d97683abe88af590c2aeb833d8cdce4e4ffa",
+      "bytes": 42306
+    },
+    {
+      "path": "vm/tftPrims.cpp",
+      "git_blob": "c728d42d4d1a13862c1193e1e604d677b6b8ac6c",
+      "sha256": "5dfad5630580964ef5ada520fded6c29bec265aa5ad3f998b85a26fc27feb033",
+      "bytes": 77642
+    },
+    {
+      "path": "vm/tinyJSON.c",
+      "git_blob": "1027526a762fdd1ae5d10fd08e2babcf30233068",
+      "sha256": "67b82bbdacc0745ce7aeed0ae13d32a7350dddd96bab67bb1990d62186eb4d2a",
+      "bytes": 10639
+    },
+    {
+      "path": "vm/tinyJSON.h",
+      "git_blob": "a3a993143f949a9214da0887e59bce92569e503d",
+      "sha256": "c97e03ef56f461c12011a6ca0f254b5db7b9e17ab3b69a59090141f89a856f5f",
+      "bytes": 1200
+    },
+    {
+      "path": "vm/varPrims.c",
+      "git_blob": "f057a9262f8f2e47722aebd6ba0a5cf7b251fb7b",
+      "sha256": "45d178e6e5a3793fc71b33084b7b0922eaede739461ddd25b0f31be3a42348f9",
+      "bytes": 2062
+    },
+    {
+      "path": "vm/version.h",
+      "git_blob": "fe665815ef592af61a7a48d9124bd8c3c575ff7a",
+      "sha256": "152736b12504bfbd8ea001ecda04219d367911fa39850a62e2c578acc0d89dd3",
+      "bytes": 26
+    },
+    {
+      "path": "vm/vm.ino",
+      "git_blob": "d7d5d5f5d42aa4cfedfc7bcfcdf9b59e8abc75ed",
+      "sha256": "dcca8238737f9cf94e0241554fa1abb2f862054b5092911bdbd4ba13e7400324",
+      "bytes": 1802
+    }
+  ],
+  "license_sha256": "2bfdca60adf803108d4c7f009000bea76ad00e621e163197881b0eaae91b530e"
+}

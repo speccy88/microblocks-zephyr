@@ -35,7 +35,7 @@ def run(binary, digest, bridge_python, node, epoch):
         raise RuntimeError('Inspect an earlier attempt instead of rerunning this acceptance directory')
     spec = importlib.util.spec_from_file_location('candidate_package', ROOT / 'linux/arm64/package.py')
     package = importlib.util.module_from_spec(spec); spec.loader.exec_module(package)
-    version = 'pi5-standalone-v417-20261028'
+    version = 'pi5-standalone-v430-20261220'
     archive = ROOT / ('smallvm-linux-arm64-' + version + '.tar.gz')
     archive_sha = package.package(binary.read_bytes(), (ROOT / 'upstream-LICENSE').read_bytes(), archive, version, epoch=epoch)
     report = {'passed': False, 'hostname': platform.node(), 'architecture': platform.machine(),

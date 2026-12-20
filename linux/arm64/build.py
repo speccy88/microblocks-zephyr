@@ -20,7 +20,7 @@ from patch_core import patch_core
 from patch_persist import patch_persist
 
 ROOT = Path(__file__).resolve().parents[2]
-COMMIT = '2071df569623ba9cdcd6f8106b61796e047df38b'
+COMMIT = 'b8b0b5ab18e74a36ae76962f0eb43ca30d644325'
 CORE = ['interp.c', 'runtime.c', 'mem.c', 'persist.c', 'dataPrims.c', 'varPrims.c',
         'tinyJSON.c', 'mbFont.c', 'boardHooks.c']
 
@@ -30,8 +30,8 @@ def prepare(upstream, output, sanitize=False):
         raise ValueError('Refusing a nonempty output directory not owned by this build')
     output.mkdir(parents=True, exist_ok=True)
     (output / '.linux-arm64-build').write_text('Pinned SmallVM Linux LP64 development build\n')
-    lock = json.loads((ROOT / 'dependencies/smallvm-v417.json').read_text(encoding='utf-8'))
-    if lock['canonical_commit'] != COMMIT:
+    lock = json.loads((ROOT / 'dependencies/smallvm-v430.json').read_text(encoding='utf-8'))
+    if lock['source_commit'] != COMMIT or lock['version'] != 'v430':
         raise ValueError('Unsupported SmallVM pin')
     sources = {}
     for item in lock['files']:
@@ -41,6 +41,8 @@ def prepare(upstream, output, sanitize=False):
         raw = subprocess.check_output(['git', '-c', 'safe.directory=' + str(upstream), '-C', str(upstream), 'show', COMMIT + ':' + name])
         if hashlib.sha256(raw).hexdigest() != item['sha256']:
             raise ValueError('Pinned source hash mismatch: ' + name)
+        if name == 'vm/version.h' and raw.strip() != b'#define VM_VERSION "v430"':
+            raise ValueError('SmallVM source version mismatch')
         text = raw.decode('utf-8')
         if name == 'vm/persist.c':
             text = patch_persist(text)
@@ -95,8 +97,8 @@ def prepare(upstream, output, sanitize=False):
     shell = '#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\nextra=\ncase "$(uname -m)" in aarch64) extra=-march=armv8-a;; esac\n'
     shell += '"${CC:-gcc}" $extra "-ffile-prefix-map=$PWD=." "-fdebug-prefix-map=$PWD=." ' + ' '.join(shlex.quote(x) for x in flags + files + ['-lm', '-o', 'smallvm']) + '\n'
     (output / 'build.sh').write_text(shell, encoding='utf-8', newline='\n')
-    manifest = {'canonical_repository': lock['canonical_repository'], 'source_commit': COMMIT,
-                'vm_version': 417, 'sources': sources, 'sanitize': sanitize,
+    manifest = {'source_repository': lock['source_repository'], 'source_commit': COMMIT,
+                'vm_version': 430, 'sources': sources, 'sanitize': sanitize,
                 'scope': 'Development LP64 port; target functionality requires runtime acceptance'}
     (output / 'source-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8', newline='\n')
     return manifest

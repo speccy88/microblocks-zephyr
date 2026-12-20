@@ -39,7 +39,7 @@ def main():
     parser.add_argument('--phase',choices=['baseline','after-reboot','sensor'],required=True)
     parser.add_argument('--expected',type=Path)
     parser.add_argument('--evidence',type=Path,required=True)
-    parser.add_argument('--firmware-elf-sha256',default='ccc4b9cbf583a35fe52da15dea90ce9cfbbd0ef05375ff26a4679d76214d14ce')
+    parser.add_argument('--firmware-elf-sha256',help='Hash of the tested build, if known')
     args = parser.parse_args()
     report = dict(result='FAIL',phase=args.phase,
         started_utc=datetime.now(timezone.utc).isoformat(),checks={},
@@ -61,7 +61,9 @@ def main():
         start=len(vm.events);vm.short(12)
         version=vm.wait(lambda e:e[0]==22,after=start)[2]
         report['checks']['version']=version[1:].decode()
-        assert '417' in report['checks']['version'] and 'Fruit Jam RP2350B' in report['checks']['version']
+        if report['checks']['version'] not in ('v430 Fruit Jam RP2350B Zephyr (experimental)',
+                                                'v417 Fruit Jam RP2350B Zephyr (experimental)'):
+            raise RuntimeError('Unexpected Fruit Jam VM or board identity')
         if args.phase=='baseline':
             vm.short(14,1);vm.short(15,0);sync(92)
             reporter=bytes([9,0,2,11,2,15,50,2,35,0,127,0,240,0,0,0,0,0,0,0])

@@ -57,7 +57,7 @@ try:
     until=time.monotonic()+30
     while True:
         try:
-            with opener.open(base+'/api/status',timeout=2) as response:assert json.loads(response.read())['vm']==417
+            with opener.open(base+'/api/status',timeout=2) as response:assert json.loads(response.read())['vm']==430
             break
         except Exception:
             if time.monotonic()>until:raise

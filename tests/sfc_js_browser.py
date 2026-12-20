@@ -77,7 +77,7 @@ def exercise(page,context,output,size,mobile):
 def real_vm(page,output):
     ready(page)
     page.get_by_role('button',name='Connect board',exact=True).click();page.locator('#iphone-open').click()
-    page.wait_for_function('MB_connection.connectedToBoard()&&MB_connection.vmVersion===417')
+    page.wait_for_function('MB_connection.connectedToBoard()&&MB_connection.vmVersion===430')
     page.wait_for_function('!document.querySelector(".iphone-connect-sheet").open')
     load(page)
     page.evaluate('''() => {window.sfcValues={};window.sfcReads=0;const handle=MB_connection.handleMessage.bind(MB_connection);
@@ -116,7 +116,7 @@ def real_vm(page,output):
     assert read('B2Entry')==4,'VM must run the edited setup, not the previous hidden worker'
     page.evaluate('MB_connection.disconnect()')
     page.wait_for_function('sfcSteps.every(b=>b.sfcActive!==true)')
-    return {'actual_compiler':True,'actual_VM':417,'browser_WebSocket':True,'live_parallel_step_colors':True,
+    return {'actual_compiler':True,'actual_VM':430,'browser_WebSocket':True,'live_parallel_step_colors':True,
         'owner_stop_clears_public_flags':True,'independent_task_continues':True,'reentry':True,'edited_worker_uploaded_and_executed':True,'disconnect_clears_live':True,
         'physical_iphone':False,'physical_board':False}
 

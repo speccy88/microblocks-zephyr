@@ -26,15 +26,28 @@ class JSManifestTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 candidate(ROOT, ref)
 
-    def test_existing_runtime_and_gp_pins_remain_separate(self):
-        vm = load_manifest(ROOT / 'dependencies/smallvm-v417.json')
+    def test_pilot_and_runtime_match_without_changing_legacy_gp(self):
+        vm = load_manifest(ROOT / 'dependencies/smallvm-v430.json')
         gp = load_manifest(ROOT / 'dependencies/ide-assets.json')
         js = load_manifest(ROOT / 'dependencies/editor-js.json')
-        self.assertEqual(vm['canonical_commit'], '2071df569623ba9cdcd6f8106b61796e047df38b')
+        self.assertEqual(vm['version'], 'v430')
         self.assertEqual(gp['source_commit'], '70690291ac44a5c3a50dce572ee0c29ba99dc57f')
-        self.assertNotEqual(js['source_commit'], vm['canonical_commit'])
+        self.assertEqual(js['source_commit'], vm['source_commit'])
+        self.assertEqual(js['source_repository'], vm['source_repository'])
+        self.assertEqual(js['upstream_repository'], vm['upstream_repository'])
         paths = {f['path'] for f in js['files']}
         self.assertIn('engine/morphic.js', paths)
+        self.assertIn('engine/mb-autosave.js', paths)
+        self.assertIn('lib/webUSBSerial.js', paths)
+        self.assertTrue(paths.isdisjoint({'files.txt', 'sw.js', 'esp32', 'precompiled'}))
+        versions = next(f for f in js['files'] if f['path'] == 'versions')
+        self.assertEqual(versions['sha256'], hashlib.sha256(b'IDE 3.0.5-pilot\nVM 430\n').hexdigest())
+        overrides = {f['path']: f for f in js['files'] if 'source_url' in f}
+        self.assertEqual(set(overrides), {'engine/mb-compiler.js', 'engine/mb-editor.js'})
+        for name, record in overrides.items():
+            self.assertEqual(record['source_url'], 'https://microblocks.fun/run-pilot/' + name)
+            self.assertNotEqual(record['mirror']['sha256'], record['sha256'])
+            self.assertEqual(hashlib.sha256((ROOT / record['source_path']).read_bytes()).hexdigest(), record['sha256'])
         self.assertIn('licenses/upstream/Mozilla Public License, version 2.0.html', paths)
         self.assertFalse(any(p.startswith(('precompiled/', 'esp32/')) for p in paths))
 
@@ -43,15 +56,20 @@ class JSVerifiedSourceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.source = Path(os.environ.get('JS_EDITOR_UPSTREAM',
-            str(ROOT.parent / 'microblocks-editor-upstream-20261027')))
+            str(ROOT / 'build-artifacts/pilot-source')))
         if not (cls.source / '.git').exists():
             raise unittest.SkipTest('Pinned JS Git objects unavailable: set JS_EDITOR_UPSTREAM')
 
     def test_manifest_tampering_is_rejected(self):
         manifest = load_manifest(ROOT / 'dependencies/editor-js.json')
-        manifest['files'][0]['sha256'] = '0' * 64
-        with self.assertRaisesRegex(ValueError, 'differs'):
-            verified_files(self.source, manifest)
+        compiler = next(f for f in manifest['files'] if f['path'] == 'engine/mb-compiler.js')
+        for record in [manifest['files'][0], compiler, compiler['mirror']]:
+            with self.subTest(source_path=record['source_path']):
+                digest = record['sha256']
+                record['sha256'] = '0' * 64
+                with self.assertRaisesRegex(ValueError, 'differs'):
+                    verified_files(self.source, manifest)
+                record['sha256'] = digest
 
     def test_standalone_session_driver_compiles_with_the_actual_pinned_engine(self):
         node = os.environ.get('NODE_BINARY') or shutil.which('node')
@@ -81,6 +99,12 @@ class JSVerifiedSourceTests(unittest.TestCase):
             html = (a / 'index.html').read_text(encoding='utf-8')
             self.assertIn("location.hostname !== '127.0.0.1'", html)
             self.assertNotIn('linux-compat.js', (a / 'purejs.html').read_text(encoding='utf-8'))
+            self.assertIn('MB_editor.readVersionFile();', html)
+            self.assertNotIn('MB_editor.logUsage()', html)
+            self.assertNotIn('registerServiceWorker', html)
+            self.assertNotIn('serviceWorker.register', html)
+            self.assertTrue((a / 'licenses/Apache-2.0.txt').is_file())
+            self.assertEqual((a / 'purejs.html').read_bytes(), (ROOT / 'web/mobile/purejs-source.html').read_bytes())
             self.assertFalse(any(p.is_symlink() for p in a.rglob('*')))
             with self.assertRaises(FileExistsError):
                 package(self.source, a)

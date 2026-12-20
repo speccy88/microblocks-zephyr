@@ -23,11 +23,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Fetch immutable official editor source
+      - name: Fetch pinned editor and SmallVM snapshot
         run: |
           git init build-artifacts/editor-upstream
-          git -C build-artifacts/editor-upstream remote add origin https://codeberg.org/MicroBlocks/smallvm.git
-          git -C build-artifacts/editor-upstream fetch --depth=1 origin 5564b1e42d6790360450ebf11c9eb33a1c6877f2
+          git -C build-artifacts/editor-upstream remote add origin https://github.com/djzrs/smallvm-frok.git
+          git -C build-artifacts/editor-upstream fetch --depth=1 origin b8b0b5ab18e74a36ae76962f0eb43ca30d644325
       - name: Package and test real pinned compiler and iPhone profile
         env:
           JS_EDITOR_UPSTREAM: ${{ github.workspace }}/build-artifacts/editor-upstream
@@ -37,7 +37,6 @@ jobs:
           node tests/iphone-transport.test.cjs build-artifacts/iphone-editor
       - name: Execute iPhone adapter uploads against the real native VM
         run: |
-          git -C build-artifacts/editor-upstream fetch --depth=1 origin 2071df569623ba9cdcd6f8106b61796e047df38b
           python3 -m pip install -r linux/arm64/bridge-requirements.txt
           python3 linux/arm64/build.py --upstream build-artifacts/editor-upstream --output build-artifacts/iphone-vm --sanitize --test
           python3 tools/test_iphone_wireless_vm.py --binary build-artifacts/iphone-vm/smallvm --editor build-artifacts/iphone-editor --evidence build-artifacts/iphone-real-vm.json

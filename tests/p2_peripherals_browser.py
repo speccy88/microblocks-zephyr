@@ -42,11 +42,11 @@ def main():
                 assert page.locator('.libraries__list').get_by_text(name,exact=True).count()==0
             for name in names:
                 page.locator('.libraries__add-button').click()
-                navigation=page.locator('.navigation__list')
+                navigation=page.locator('.window__browser-files')
                 navigation.get_by_text('P2',exact=True).click()
                 assert set(names).issubset(set(navigation.locator('li').all_inner_texts()))
                 navigation.get_by_text(name,exact=True).click()
-                page.wait_for_function('document.querySelector(".__field_description")?.textContent.includes("extension-9")')
+                page.wait_for_function('document.querySelector(".window__browser-description-field-value.--description")?.textContent.includes("extension-9")')
                 page.get_by_role('button',name='Open',exact=True).click()
                 page.wait_for_function('name=>!!MB_editor.project.libraryNamed(name)',arg=name)
                 page.locator('.libraries__list').get_by_text(name,exact=True).wait_for(state='visible')
@@ -57,7 +57,7 @@ def main():
                 page.locator('.libraries__list').get_by_text(name,exact=True).click()
                 assert page.evaluate('selector=>MB_editor.palette.contents.allChildren().some(b=>b.selector===selector)',selector),selector
             state=page.evaluate(r"""() => {
-                MB_editor.updateProject();MB_editor.codeManager.assignFunctionIDs();
+                MB_editor.updateProject();MB_editor.codeManager.assignFunctionIDs([]);
                 const functions=MB_editor.project.allFunctions();
                 return {names:functions.map(f=>f.functionName),
                     bytes:functions.map(f=>MB_editor.codeManager.compiledBytesFor(f).length),
@@ -73,7 +73,7 @@ def main():
                 source="projectName 'Interactive P2 test'\nmodule 'main'\nscript 40 60 (+ 20 "+str(value)+")\n"+state['libraries']
                 page.evaluate('source=>MB_editor.openProjectFromString(source,"Interactive P2.ubp")',source)
                 return page.evaluate("""() => {
-                    MB_editor.updateProject();MB_editor.codeManager.assignFunctionIDs();
+                    MB_editor.updateProject();MB_editor.codeManager.assignFunctionIDs([]);
                     const script=MB_editor.project.allScripts().find(b=>b&&!b.isFunctionDefinition());
                     return {bytes:Array.from(MB_editor.codeManager.compiledBytesFor(script)),
                         functions:MB_editor.project.allFunctions().map(f=>f.functionName),

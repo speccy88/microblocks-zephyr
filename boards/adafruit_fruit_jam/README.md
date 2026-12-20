@@ -1,5 +1,8 @@
 # Adafruit Fruit Jam target specification
 
+New builds use SmallVM v430. The hardware results below describe the v417 image.
+The v430 host tests simulate the peripherals.
+
 Product 6200: RP2350B, 16 MiB flash, 8 MiB PSRAM. The owned board is available.
 The [initial target source](smallvm/README.md) now includes the board definition,
 USB transport, SmallVM, an isolated Arduino variant, extension I/O and program
@@ -32,7 +35,7 @@ the board at 4 MHz. See the [physical installation evidence](../../evidence/2026
 ## Software target requirements
 
 - Use the pinned Zephyr RP2350B Cortex-M33 support, a new out-of-tree board
-  definition and the existing verified SmallVM v417 preparation/runtime.
+  definition and the shared SmallVM v430 source and preparation scripts.
 - First deliver binary MicroBlocks over native USB CDC with a separate logging
   path. Never mix debug text into the VM stream. Bound VM work as on Waveshare.
 - Link the actual pinned ArduinoCore-Zephyr module with a schematic-derived

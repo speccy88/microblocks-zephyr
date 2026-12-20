@@ -56,7 +56,7 @@ class InferenceNativeTests(unittest.TestCase):
   self.vm.ping()
   if os.environ.get('SMALLVM_INFERENCE_EVIDENCE'):
    destination=Path(os.environ['SMALLVM_INFERENCE_EVIDENCE']);destination.mkdir(parents=True,exist_ok=True)
-   proof={'result':'PASS','backend':backend,'vm_version':417,'binary_sha256':hashlib.sha256(Path(BINARY).read_bytes()).hexdigest(),
+   proof={'result':'PASS','backend':backend,'vm_version':430,'binary_sha256':hashlib.sha256(Path(BINARY).read_bytes()).hexdigest(),
     'real_js_compiler':True,'real_native_vm':True,'real_engine':True,'scaled_values':actual,'expected_scaled':self.expected,
     'heartbeat_while_model_call_pending':pending_heartbeat,'normal_user_script_without_bridge_selectors':True,
     'user_data_or_robot_controls_used':False,'network_listener_opened':False,'transport':'private PTY and owned private Unix service'}

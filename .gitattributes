@@ -1,0 +1,5 @@
+# Keep the bytes used for editor source verification identical on every platform.
+/third_party/microblocks-3.0.5/*.js text eol=lf
+/web/mobile/purejs-source.html text eol=lf
+/dependencies/editor-js.json text eol=lf
+/dependencies/smallvm-v430.json text eol=lf

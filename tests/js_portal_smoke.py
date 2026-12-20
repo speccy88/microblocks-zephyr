@@ -124,6 +124,12 @@ def main():
             for target in ['propeller2', *[name for name in choices if name != 'propeller2']]:
                 page = open_target(target)
                 assert page.evaluate('typeof MB_Compiler') == 'function'
+                assert page.evaluate('MB_editor.readVersionFile()') == '3.0.5'
+                assert page.evaluate('MB_editor.isPilot && MB_editor.latestVmVersion === 430')
+                if target in ('fruit-jam', 'waveshare', 'xrp-rp2350', 'esp32p4'):
+                    assert page.evaluate('MicroBlocksJSProfile.vm_versions') == [417, 430]
+                elif target == 'propeller2':
+                    assert page.evaluate('MicroBlocksJSProfile.vm_versions') == [405]
                 if target == 'propeller2':
                     installer = page.locator('#p2-install-vm')
                     assert installer.is_visible() and installer.get_attribute('target') == '_blank'

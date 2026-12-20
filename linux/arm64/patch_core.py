@@ -1,4 +1,4 @@
-"""Port only the reviewed v417 core to compact references on LP64 Linux.
+"""Port only the reviewed v430 core to compact references on LP64 Linux.
 
 The caller supplies a checked uint32 OBJ arena memory backend. This patch keeps
 VM fields, tags, persisted words and 16-bit bytecode unchanged, and converts
@@ -8,14 +8,14 @@ this module. It deliberately rejects changed or already patched source bytes.
 # SPDX-License-Identifier: MPL-2.0
 import hashlib
 
-SOURCE_COMMIT = '2071df569623ba9cdcd6f8106b61796e047df38b'
+SOURCE_COMMIT = 'b8b0b5ab18e74a36ae76962f0eb43ca30d644325'
 SOURCE_SHA256 = {
-    'interp.c': '73fe8829d0b3e7394a5660c8a433ef317e4ffb08376b6bc0b25bd2fe5404c78e',
-    'interp.h': 'ff94118f0aba88500a6a3a1aaee63cedfa3e5c855735c99bc2354f9ec7eaf735',
-    'runtime.c': 'd12c4c258b34555dbbf5e7e50770b4af0cec1b7ba282dadc3a6fd57002685f3b',
-    'dataPrims.c': 'af314984d4b6b71b9eaff28fe0dc65d184afbcfc3d1865895580bd55c958a715',
+    'interp.c': '2e86a1869afa8caa8a4840424c95bd6c2d38351e681d21cf02d5b5bd8e6a903f',
+    'interp.h': 'e317c83f005122d5d9cf35aa3fbfbbccdd5f69e2e342e9c8d2582b3ae4b89f6c',
+    'runtime.c': 'cefe609bd1262c4b8088b92a3efab818dd3c174e83f624f6734ecc229b413af5',
+    'dataPrims.c': '35cd93651449e99921e64f724fd2b2266d81a6bd663dfe6064975ae20c812eea',
     'varPrims.c': '45d178e6e5a3793fc71b33084b7b0922eaede739461ddd25b0f31be3a42348f9',
-    'miscPrims.c': '67605b35a3d4acfdd8e59b5a543d2af10d2deca63bd44a2ebcbe898c7ca42c8b',
+    'miscPrims.c': 'dab3470b4f67b5dce42c463c0e6359ba058d2a27df33308e09ae7b6e3d04755b',
 }
 PATCHED_FILES = tuple(SOURCE_SHA256)
 
@@ -23,7 +23,7 @@ PATCHED_FILES = tuple(SOURCE_SHA256)
 def replace(text, before, after, count=1):
     actual = text.count(before)
     if actual != count:
-        raise ValueError(f'Unexpected v417 anchor count {actual}, expected {count}: {before[:80]!r}')
+        raise ValueError(f'Unexpected v430 anchor count {actual}, expected {count}: {before[:80]!r}')
     return text.replace(before, after)
 
 
@@ -99,8 +99,11 @@ static NativeCallee findCallee(char *functionOrPrimitiveName) {
                    'tmp = (int32_t)(((uint32) (int32_t) *ip++ << 8) | ((uint32) arg & 0xFF));')
     text = replace(text, 'tmp |= (uint16) *ip++ << 16;',
                    'tmp = (int32_t)((uint32) tmp | ((uint32) (uint16) *ip++ << 16));')
-    text = replace(text, 'int2obj(evalInt(*(sp - 2)) * evalInt(*(sp - 1)))',
-                   'int2obj((uint32) evalInt(*(sp - 2)) * (uint32) evalInt(*(sp - 1)))')
+    # The v430 binary-op macro handles both tagged integers and conversions.
+    # Encode 32-bit wraparound in both branches, including multiplication.
+    for decode in ('obj2int', 'evalInt'):
+        text = replace(text, f'int2obj({decode}(tmpObj) op {decode}(*(sp - 1)))',
+                       f'int2obj((uint32) {decode}(tmpObj) op (uint32) {decode}(*(sp - 1)))')
     text = replace(text, 'static inline OBJ primSum(int argCount, OBJ *args) {\n\tint result = 0;',
                    'static inline OBJ primSum(int argCount, OBJ *args) {\n\tuint32 result = 0;')
     text = replace(text, 'int range = (last + 1) - first; // if first == last range is 1 and first is returned\n\treturn int2obj(first + (rand() % range));',
@@ -113,11 +116,11 @@ static NativeCallee findCallee(char *functionOrPrimitiveName) {
     # error. The old C expressions had undefined behavior for those inputs,
     # rather than a portable result to preserve. Do not mask/modulo the count.
     before = '''\tbitShiftLeft_op:
-\t\t*(sp - arg) = int2obj(evalInt(*(sp - 2)) << evalInt(*(sp - 1)));
+\t\tINT_BINARY_OP(<<);
 \t\tPOP_ARGS_REPORTER();
 \t\tDISPATCH();
 \tbitShiftRight_op:
-\t\t*(sp - arg) = int2obj(evalInt(*(sp - 2)) >> evalInt(*(sp - 1)));
+\t\tINT_BINARY_OP(>>);
 \t\tPOP_ARGS_REPORTER();
 \t\tDISPATCH();'''
     after = '''\tbitShiftLeft_op: {
@@ -147,8 +150,13 @@ static NativeCallee findCallee(char *functionOrPrimitiveName) {
     # conversion failures survive the divide/modulo zero checks. Widen the
     # division itself as a second guard against INT32_MIN / -1 C overflow.
     before = '''\tdivide_op:
-\t\ttmp = evalInt(*(sp - 1));
-\t\t*(sp - arg) = ((0 == tmp) ? fail(zeroDivide) : int2obj(evalInt(*(sp - 2)) / tmp));
+\t\ttmpObj = *(sp - 2);
+\t\tif (bothInts(tmpObj, *(sp - 1)) && (zeroObj != *(sp - 1))) { // special case for integers:
+\t\t\t*(sp - arg) = int2obj(obj2int(tmpObj) / obj2int(*(sp - 1)));
+\t\t} else {
+\t\t\ttmp = evalInt(*(sp - 1));
+\t\t\t*(sp - arg) = ((0 == tmp) ? fail(zeroDivide) : int2obj(evalInt(tmpObj) / tmp));
+\t\t}
 \t\tPOP_ARGS_REPORTER();
 \t\tDISPATCH();'''
     after = '''\tdivide_op: {
@@ -161,6 +169,8 @@ static NativeCallee findCallee(char *functionOrPrimitiveName) {
 \t\tDISPATCH();
 \t}'''
     text = replace(text, before, after)
+    text = replace(text, '\tmodulo_op:\n',
+                   '\tmodulo_op:\n\t\tif (arg != 2) { fail(notEnoughArguments); goto error; }\n')
     text = replace(text, 'static OBJ primModulo(int argCount, OBJ *args) {\n\tint n',
                    'static OBJ primModulo(int argCount, OBJ *args) {\n\tif (argCount != 2) return fail(notEnoughArguments);\n\tint n')
     text = replace(text, '\tint modulus = evalInt(args[1]);\n\tif (0 == modulus)',
@@ -261,25 +271,10 @@ def _runtime(text):
 
 
 def _data(text):
-    # Native pointers into a compacting arena must not survive allocation.
-    # newStringFromBytes snapshots its input before it allocates the result.
-    before = '''\tOBJ result = newString(byteCount);
-\tif (result) {
-\t\tmemcpy(obj2str(result), start, byteCount);
-\t}
-\treturn result;'''
-    text = replace(text, before, '\treturn newStringFromBytes(start, byteCount);')
-    before = '''\t\tOBJ result = newString(byteCount);
-\t\tif (result) {
-\t\t\tmemcpy(obj2str(result), start, byteCount);
-\t\t}
-\t\treturn result;'''
-    text = replace(text, before, '\t\treturn newStringFromBytes(start, byteCount);')
-    text = replace(text, '\t\t\tmemcpy(&FIELD(result, 0), base + startIndex - 1, byteCount);',
-                   '\t\t\tbase = (char *) &FIELD(args[0], 0); // refresh after possible GC\n'
-                   '\t\t\tmemcpy(&FIELD(result, 0), base + startIndex - 1, byteCount);')
-    text = replace(text, 'memcpy(&FIELD(result, 0), obj2str(arg), byteCount);',
-                   'memcpy(&FIELD(result, 0), obj2str(args[0]), byteCount); // rooted argument may have moved')
+    # v430 refreshes roots in newSubstring and byte-array copies. The LP64
+    # representation uses the zero offset for an empty temporary root.
+    text = replace(text, 'tempGCRoot = NULL;', 'tempGCRoot = 0;')
+    # Retain the bounded split implementation for multi-byte delimiters.
     begin = text.index('OBJ primSplit(int argCount, OBJ *args) {')
     end = text.index('OBJ primJoinStrings(int argCount, OBJ *args) {', begin)
     text = text[:begin] + '''OBJ primSplit(int argCount, OBJ *args) {
@@ -346,12 +341,12 @@ def _data(text):
 
 
 def patch_core(name, source):
-    """Return the LP64 Linux variant of a canonical UTF-8 v417 VM source file."""
+    """Return the LP64 Linux variant of a canonical UTF-8 v430 VM source file."""
     name = name.removeprefix('vm/')
     if name not in SOURCE_SHA256:
         return source
     if hashlib.sha256(source.encode('utf-8')).hexdigest() != SOURCE_SHA256[name]:
-        raise ValueError('Only canonical, unpatched v417 source is supported: ' + name)
+        raise ValueError('Only canonical, unpatched v430 source is supported: ' + name)
     if name == 'interp.c':
         return _interpreter(source)
     if name == 'runtime.c':
@@ -361,7 +356,9 @@ def patch_core(name, source):
     if name == 'interp.h':
         source = replace(source, '#ifdef GNUBLOCKS', '#if defined(GNUBLOCKS) || defined(SMALLVM_LINUX_ARM64)')
         source = replace(source, 'void vmLoop(void);', 'void vmLoop(void);\nvoid vmSlice(unsigned cycles);\nvoid smallvmResetTransport(void);')
-        source = replace(source, '\tSoundPrims,\n\tPrimitiveSetCount',
+        # Slot 22 already belongs to saved MicroDuck programs on this profile.
+        # Headless Linux has no Jacdac backend. Preserve the bytecode layout.
+        source = replace(source, '\tSoundPrims,\n\tJacdacPrims,\n\tPrimitiveSetCount',
                          '\tSoundPrims,\n\tMicroDuckPrims,\n\tPrimitiveSetCount')
         source = replace(source, 'void primsInit();',
                          'void primsInit();\nvoid linuxMicroduckCancelPending(void);')

@@ -32,7 +32,8 @@ async function main() {
     assert.equal(h.evaluate('MB_connection.port'), null); passed++;
     assert.equal(h.evaluate('MB_Specs.blockForSpec(MB_Specs.specArrayForSelector("[microduck:configured]",true,0),"Input") instanceof ReporterBlockMorph'),true);
     assert.equal(h.evaluate('MB_Specs.blockForSpec(MB_Specs.specArrayForSelector("microduckReadingKnown",true,1),"Input") instanceof ReporterBlockMorph'),true); passed++;
-    const compiled = h.evaluate(`(()=>{let p=MB_editor.project;MB_editor.codeManager.assignFunctionIDs();let c=new MB_Compiler(p,MB_editor.codeManager);
+    // Include even unreferenced functions when testing the complete bundle.
+    const compiled = h.evaluate(`(()=>{let p=MB_editor.project;MB_editor.codeManager.assignFunctionIDs([]);let c=new MB_Compiler(p,MB_editor.codeManager);
         return p.allFunctions().map(f=>({name:f.functionName,id:MB_editor.codeManager.functionChunkIDs.get(f.functionName),bytes:c.compiledBytesFor(f)}));})()`);
     assert.equal(new Set(compiled.map(f => f.id)).size, 140);
     assert.ok(compiled.every(f => Number.isInteger(f.id) && f.id < 250));
@@ -74,7 +75,7 @@ async function main() {
             await until(() => connection.isConnected());
             await connection.sendMsg('pingMsg'); await until(() => connection.lastPingRecvMSecs > 0);
             await connection.sendMsg('getVersionMsg'); await until(() => connection.vmVersion != null);
-            assert.equal(connection.vmVersion, 417);
+            assert.equal(connection.vmVersion, 430);
             for (const f of compiled) await store(f.id, f.bytes, 3); // upstream function chunk type
             const health = JSON.stringify({jsonrpc: '2.0', id: 1, result: {healthy: false, simulation: true, battery: {percent: 0}}});
             const missingHealth = JSON.stringify({jsonrpc: '2.0', id: 1, result: {healthy: false}});

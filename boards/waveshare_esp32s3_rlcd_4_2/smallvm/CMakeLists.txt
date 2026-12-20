@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.28.0)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(waveshare_smallvm LANGUAGES C CXX)
 if(NOT SMALLVM_SOURCE_DIR OR NOT EXISTS "${SMALLVM_SOURCE_DIR}/provenance.json")
-  message(FATAL_ERROR "Set SMALLVM_SOURCE_DIR to the verified v417 snapshot")
+  message(FATAL_ERROR "Set SMALLVM_SOURCE_DIR to the verified v430 snapshot")
 endif()
 set(vm_root "${CMAKE_CURRENT_BINARY_DIR}/smallvm")
 execute_process(COMMAND ${Python3_EXECUTABLE}

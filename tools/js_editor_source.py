@@ -1,20 +1,28 @@
 #!/usr/bin/env python3
-"""Offline, immutable Git-blob acquisition for the staged JS editor.
+"""Read pinned JavaScript editor Git blobs and local pilot source files.
 
 No checkout, network, upstream build script, or filesystem symlink is used.
 """
 # SPDX-License-Identifier: MIT
 import hashlib
 import json
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 import re
 import subprocess
 
-REPOSITORY = 'https://codeberg.org/MicroBlocks/smallvm.git'
-WEB = 'chromeApp/webapp/'
-ALIASES = {'Examples': 'Examples', 'Libraries': 'Libraries', 'img': 'img',
-           'translations': 'translations', 'versions': 'gp/runtime/versions'}
-OMITTED = {'esp32', 'precompiled'}
+UPSTREAM = 'https://codeberg.org/MicroBlocks/smallvm'
+REPOSITORY = 'https://github.com/djzrs/smallvm-frok'
+WEB = 'app/'
+ALIASES = {'Examples': '../Examples/', 'Libraries': '../Libraries',
+           'translations': '../translations/'}
+FIRMWARE = {'esp32': '../esp32/', 'precompiled': '../precompiled/'}
+OMITTED = {'files.txt', 'sw.js', 'TODO.md', 'jsconfig.json'}
+# This mirror imported two post-release scripts under the same version number.
+# Only this exact snapshot gets the official pilot copies. A future sync must
+# review its own sources instead of inheriting these replacements.
+PILOT_COMMIT = 'b8b0b5ab18e74a36ae76962f0eb43ca30d644325'
+PILOT_SCRIPTS = {'engine/mb-compiler.js', 'engine/mb-editor.js'}
+PILOT_DIR = Path(__file__).resolve().parents[1] / 'third_party/microblocks-3.0.5'
 MAX_FILE = 32 * 1024 * 1024
 MAX_TOTAL = 64 * 1024 * 1024
 
@@ -73,51 +81,69 @@ def blobs(source, objects):
     return result
 
 
-def candidate(source, commit):
+def _snapshot(source, commit):
+    # Return bytes and their inventory together, so verified_files never
+    # reads a second (potentially different) copy of a local release script.
     entries = tree(source, commit)
-    links = {WEB + k for k in ALIASES.keys() | OMITTED}
+    aliases = {**ALIASES, **FIRMWARE}
     data = blobs(source, [v[2] for k, v in entries.items()
                          if k.startswith(WEB) or k in ('LICENSE', 'Mozilla Public License, version 2.0.html')
-                         or any(k == p or k.startswith(p + '/') for p in ALIASES.values())])
-    selected = {}
+                         or any(k == p or k.startswith(p + '/') for p in ALIASES)])
+    selected, files = {}, {}
     for path, (mode, kind, blob) in entries.items():
         destination = None
         if path.startswith(WEB):
             destination = path[len(WEB):]
-            if mode == '120000':
-                if path not in links:
-                    raise ValueError('Unreviewed upstream symlink')
-                if destination in ALIASES and data[blob].decode() != '../../' + ALIASES[destination]:
-                    raise ValueError('Changed upstream alias')
+            # The mirror stores upstream symlink targets as text. Verify their
+            # exact contents and read approved root trees directly from Git.
+            if destination in aliases:
+                if mode not in ('120000', '100644') or data[blob] != aliases[destination].encode():
+                    raise ValueError('Changed upstream alias: ' + path)
                 continue
-            if destination in ('microblocks.html', 'gpSupport.js', 'emModule.js', 'emscripten.css', 'sw.js'):
+            if destination in OMITTED:
                 continue
+            if destination == 'microblocks.html':
+                destination = 'purejs.html'  # preserved source, separate from generated entries
         elif path in ('LICENSE', 'Mozilla Public License, version 2.0.html'):
             destination = 'licenses/upstream/' + path
-        else:
-            for alias, prefix in ALIASES.items():
-                if path == prefix or path.startswith(prefix + '/'):
-                    destination = alias + path[len(prefix):]
-                    break
+        elif path.split('/', 1)[0] in ALIASES:
+            destination = path
         if destination is None:
             continue
         if mode not in ('100644', '100755') or kind != 'blob':
             raise ValueError('Only regular upstream blobs are allowed')
-        selected[safe_path(destination)] = {'source_path': path, 'git_blob': blob,
-            'bytes': len(data[blob]), 'sha256': hashlib.sha256(data[blob]).hexdigest()}
-    return {'schema': 1, 'source_repository': REPOSITORY, 'source_commit': commit,
-            'source_ref_hint': 'dev', 'status': 'experimental migration staging',
-            'files': [dict(path=p, **entry) for p, entry in sorted(selected.items())]}
+        if destination in selected or destination.split('/', 1)[0] in FIRMWARE:
+            raise ValueError('Unexpected upstream destination: ' + destination)
+        raw = data[blob]
+        record = {'source_path': path, 'git_blob': blob}
+        if commit == PILOT_COMMIT and destination in PILOT_SCRIPTS:
+            local = PILOT_DIR / PurePosixPath(destination).name
+            if local.is_symlink() or local.stat().st_size > MAX_FILE:
+                raise ValueError('Invalid pilot source file')
+            record = {'mirror': dict(record, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()),
+                      'source_url': 'https://microblocks.fun/run-pilot/' + destination,
+                      'source_path': 'third_party/microblocks-3.0.5/' + local.name}
+            raw = local.read_bytes()
+        selected[safe_path(destination)] = dict(record, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+        files[destination] = raw
+    if not {'versions', 'purejs.html', 'licenses/upstream/LICENSE', *PILOT_SCRIPTS} <= selected.keys():
+        raise ValueError('Missing required JavaScript editor assets')
+    return {'schema': 1, 'upstream_repository': UPSTREAM, 'source_repository': REPOSITORY,
+            'source_commit': commit, 'source_ref_hint': 'dev', 'status': 'pilot',
+            'files': [dict(path=p, **entry) for p, entry in sorted(selected.items())]}, files
+
+
+def candidate(source, commit):
+    return _snapshot(source, commit)[0]
 
 
 def verified_files(source, manifest):
     if manifest.get('schema') != 1 or manifest.get('source_repository') != REPOSITORY:
         raise ValueError('Unrecognized JS source manifest')
-    expected = candidate(source, manifest['source_commit'])
+    expected, files = _snapshot(source, manifest['source_commit'])
     if expected != manifest:
-        raise ValueError('Source manifest differs from exact Git tree')
-    data = blobs(source, [f['git_blob'] for f in manifest['files']])
-    return {f['path']: data[f['git_blob']] for f in manifest['files']}
+        raise ValueError('Source manifest differs from the Git tree or the local release scripts')
+    return files
 
 
 def load_manifest(path):

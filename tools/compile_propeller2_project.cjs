@@ -12,13 +12,13 @@ function compile(assets,source){
     h.evaluate('MB_editor.project=new MB_Project();MB_editor.project.loadFromString(source);MB_editor.codeManager=new MB_CodeManager(MB_editor.project);');
     const result=h.evaluate(`(()=>{
         const p=MB_editor.project,m=MB_editor.codeManager;
-        m.assignFunctionIDs();
+        m.assignFunctionIDs([]);
         const functions=p.allFunctions(),scripts=p.allScripts().filter(b=>b&&!b.isFunctionDefinition());
         const chunks=[...functions,...scripts].map(item=>({
             id:item instanceof MB_Function?m.functionChunkIDs.get(item.functionName):m.ensureChunkIdFor(item),
             name:item instanceof MB_Function?item.functionName:null,
             kind:m.chunkTypeFor(item),bytes:m.compiledBytesFor(item)}));
-        return {compiler:'pinned MicroBlocks JavaScript 5564b1e',chunks,
+        return {compiler:'pinned MicroBlocks JavaScript 3.0.5-pilot',chunks,
             variables:Object.fromEntries(p.allVariableNames().map(n=>[n,p.indexForVar(n)])),
             scripts:scripts.map(b=>m.ensureChunkIdFor(b)),source:p.codeString()};
     })()`);

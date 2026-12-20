@@ -70,7 +70,7 @@ class SessionPolicy(unittest.TestCase):
         data, fd, lock = session.acquire_directory(self.root / 'data', False)
         try:
             path = data / 'fresh.json'
-            value = {'pid':42,'transport':'pty','vm_version':417,'network_listener':False}
+            value = {'pid':42,'transport':'pty','vm_version':430,'network_listener':False}
             path.write_text(json.dumps(value)); path.chmod(0o600)
             with self.assertRaisesRegex(RuntimeError, 'newly spawned'):
                 session.child_discovery(fd, path.name, 43)

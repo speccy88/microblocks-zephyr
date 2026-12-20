@@ -16,7 +16,7 @@ import struct
 import subprocess
 import tarfile
 
-SOURCE_COMMIT = '2071df569623ba9cdcd6f8106b61796e047df38b'
+SOURCE_COMMIT = 'b8b0b5ab18e74a36ae76962f0eb43ca30d644325'
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -26,8 +26,8 @@ def package(binary, license_bytes, output, version, *, epoch=0, provenance=None,
     if len(binary) < 64 or len(binary) > 32 * 1024 * 1024 or binary[:6] != b'\x7fELF\x02\x01' or struct.unpack_from('<H', binary, 18)[0] != 183:
         raise ValueError('Expected a little-endian ELF64 AArch64 executable under 32 MiB')
     manifest = {
-        'version': version, 'architecture': 'linux-aarch64', 'vm_version': 417,
-        'source_repository': 'https://codeberg.org/MicroBlocks/smallvm',
+        'version': version, 'architecture': 'linux-aarch64', 'vm_version': 430,
+        'source_repository': 'https://github.com/djzrs/smallvm-frok',
         'source_commit': SOURCE_COMMIT,
         'binary_sha256': hashlib.sha256(binary).hexdigest(),
         'acceptance': 'candidate; requires real Raspberry Pi execution evidence before release',
@@ -51,7 +51,7 @@ def package(binary, license_bytes, output, version, *, epoch=0, provenance=None,
         'smallvm': binary,
         'manifest.json': (json.dumps(manifest, indent=2, sort_keys=True) + '\n').encode(),
         'LICENSE': license_bytes,
-        'NOTICE': b'SmallVM is MPL-2.0. Corresponding source: https://codeberg.org/MicroBlocks/smallvm at ' + SOURCE_COMMIT.encode() + b'.\nPort changes and build recipe must accompany a published release.\n\nyyjson 0.13.0, MIT, https://github.com/ibireme/yyjson at 6447536015f3d600f3d65323b10976103b337ca7\n' + json_license,
+        'NOTICE': b'SmallVM is MPL-2.0. Corresponding source: https://github.com/djzrs/smallvm-frok at ' + SOURCE_COMMIT.encode() + b'.\nPort changes and build recipe must accompany a published release.\n\nyyjson 0.13.0, MIT, https://github.com/ibireme/yyjson at 6447536015f3d600f3d65323b10976103b337ca7\n' + json_license,
     }
     if provenance:
         entries['NOTICE'] += (b'\nCorresponding prepared source is distributed alongside this binary.\n'
@@ -81,7 +81,7 @@ def package(binary, license_bytes, output, version, *, epoch=0, provenance=None,
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', required=True, type=Path)
-    parser.add_argument('--source', required=True, type=Path, help='Official SmallVM Git checkout containing the pinned commit')
+    parser.add_argument('--source', required=True, type=Path, help='SmallVM Git checkout containing the pinned commit')
     parser.add_argument('--version', required=True)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--python-extensions',action='store_true',help='Mark tested native Python support for the managed updater compatibility gate')

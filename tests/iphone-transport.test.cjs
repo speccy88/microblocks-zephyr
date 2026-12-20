@@ -112,7 +112,7 @@ async function realCompiler(assets, endpoint) {
             const msg = rx.splice(0, size), kind = msg[1], index = msg[2]; kinds.push(kind);
             if (endpoint) continue; // real VM supplies every response
             if (kind === 26) deliver('data', {bytes: [250, 26, index]});
-            if (kind === 12) long(22, index, [2, ...Buffer.from('v417 iPhone protocol fixture')]);
+            if (kind === 12) long(22, index, [2, ...Buffer.from('v430 iPhone protocol fixture')]);
             if (kind === 32) {
                 assert.equal(msg.at(-1), 254);
                 savedCRC = context.manager.computeCRC(msg.slice(6, -1));
@@ -125,7 +125,7 @@ async function realCompiler(assets, endpoint) {
     }};
     context = vm.createContext({console, Uint8Array, ArrayBuffer, TextEncoder, TextDecoder,
         setTimeout, clearTimeout, setInterval: () => 0, requestAnimationFrame: () => {},
-        document: {hidden: false}, navigator: {}, isMobile: () => true,
+        document: {hidden: false}, navigator: {}, MB: {}, isMobile: () => true,
         webkit: {messageHandlers: {microblocks: bridge}},
         waitMSecs: ms => new Promise(resolve => setTimeout(resolve, ms)), localized: s => s,
         storeIDEProperty() {}, MB_editor: {clearRunningHighlights() {}, updateRunning() {}, inform() {},
@@ -172,7 +172,7 @@ async function realCompiler(assets, endpoint) {
         assert.equal(run('MB_connection.connectedToBoard()'), true);
         await run('MB_connection.sendMsg("getVersionMsg")'); run('MB_connection.processMessages()');
         await until(() => run('MB_connection.vmVersion !== null'));
-        assert.equal(run('MB_connection.vmVersion'), 417);
+        assert.equal(run('MB_connection.vmVersion'), 430);
         if (pass === 0) {
             run('globalThis.code = new MB_Compiler(null).compiledBytesFor(new ReporterBlockMorph("+", [20,22])); while(code.length%4) code.push(0);');
             savedCRC = run('manager.computeCRC(code)');
@@ -192,7 +192,7 @@ async function realCompiler(assets, endpoint) {
     }
     assert.equal(errors.length, 0); assert.ok(kinds.includes(6)); assert.ok(frames.every(n => n <= 1024));
     passed++;
-    return {real_compiler: true, protocol_peer: endpoint ? 'real native SmallVM v417 via loopback' : 'synthetic fixture',
+    return {real_compiler: true, protocol_peer: endpoint ? 'real native SmallVM v430 via loopback' : 'synthetic fixture',
         native_ios_socket: false, physical_board: false,
         ping_version: true, crc_upload: true, fragmented_input: true, run_stop_reconnect: true};
 }

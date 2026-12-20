@@ -109,7 +109,7 @@
         Compiler.prototype.initPrimsets = function () {
             init.call(this);
             // Each canonical board port registers its named hardware table at
-            // IOPrims, index 3 in the independently pinned v417 interp.h.
+            // IOPrims, index 3 in the independently pinned v430 interp.h.
             if (this.primsets.get('io') !== 3) throw new Error('Review changed upstream IO primitive layout');
             this.primsets = new Map(this.primsets);
             for (const name of ['rlcd', 'fruitJam', 'xrp']) {

@@ -15,6 +15,7 @@ SCRIPTS = (*SFC_SCRIPTS, 'library-visibility.js', 'board-project-readback.js', '
 def assets():
     result = sfc_assets()
     result.update(help_assets())
+    result['licenses/Apache-2.0.txt'] = (ROOT / 'licenses/Apache-2.0.txt').read_bytes()
     result['library-visibility.js'] = (ROOT / 'web/js-editor/library-visibility.js').read_bytes()
     result['board-project-readback.js'] = (ROOT / 'web/js-editor/board-project-readback.js').read_bytes()
     result['target-blocks.js'] = (ROOT / 'web/js-editor/target-blocks.js').read_bytes()

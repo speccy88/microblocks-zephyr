@@ -132,16 +132,48 @@
             // Follow the editor's HTML-dialog keyboard contract. Morphic's
             // hidden textarea must not reclaim the keys from this form.
             MB_editor.endOpenEdit();
-            previousKeyboardDelegate = GP.delegateKeyboardEvents;
-            GP.delegateKeyboardEvents = true;
+            previousKeyboardDelegate = MB.delegateKeyboardEvents;
+            MB.delegateKeyboardEvents = true;
             sheet.showModal();
         };
-        sheet.addEventListener('focusin', () => { GP.delegateKeyboardEvents = true; });
+        sheet.addEventListener('focusin', () => { MB.delegateKeyboardEvents = true; });
         sheet.addEventListener('close', () => {
-            GP.delegateKeyboardEvents = previousKeyboardDelegate;
+            MB.delegateKeyboardEvents = previousKeyboardDelegate;
             if (connectingPort) { MB_connection.disconnect(); connectingPort = null; }
             profileChanged();
         });
+        // The 3.0 editor calls the transport and firmware objects directly.
+        // Route desktop connection commands to the phone sheet, before any
+        // asynchronous profile fetch. The Wi-Fi path keeps the stock handshake.
+        const connect = MB_connection.connect.bind(MB_connection);
+        MB_connection.connect = async (type, frame) => {
+            if (type === 'iphone-wifi') return connect(type, frame);
+            if (!sheet.open) showSheet();
+        };
+        // A v430 version reply arrives before the editor's initial download
+        // and system reset. Do not let Run race that reset after a reconnect.
+        const syncing = new WeakSet();
+        const justConnected = MB_connection.justConnected.bind(MB_connection);
+        MB_connection.justConnected = async () => {
+            const port = MB_connection.port;
+            syncing.add(port);
+            try {
+                await justConnected();
+                await MB_connection.sendQueue;
+            } finally {
+                syncing.delete(port);
+            }
+        };
+        const desktopOnly = () => MB_editor.inform('Use the desktop USB editor to manage board firmware.');
+        MB_Firmware.installVM = async erase => {
+            if (!erase && browser?.board === 'pi5' && window.MicroBlocksPiUpdates) {
+                return window.MicroBlocksPiUpdates.open();
+            }
+            desktopOnly();
+        };
+        MB_Firmware.installESPFirmwareFromURL = MB_Firmware.installESPFirmwareFromRepo =
+            MB_Firmware.installFirmwareFile = async () => desktopOnly();
+        MB_editor.toggleBLE = () => MB_editor.inform('Bluetooth is unavailable in the mobile editor.');
         $('iphone-connect').onclick = showSheet;
         $('iphone-save').onclick = () => MB_editor.saveProject();
         $('iphone-menu').onclick = () => {
@@ -270,21 +302,6 @@
         };
         profileChanged();
 
-        // Keep original run/stop/project handlers; route connection UI to the
-        // only supported phone transport and make first-flash actions explicit.
-        const call = GP.apiCall.bind(GP);
-        GP.apiCall = (endpoint, params, callback) => {
-            if (endpoint === 'board.connect') { showSheet(); if (callback) callback(0); return; }
-            if (endpoint === 'board.disconnect') { MB_connection.disconnect(); if (callback) callback(0); return; }
-            if (endpoint.startsWith('board.installVM') && browser?.board === 'pi5' && window.MicroBlocksPiUpdates) {
-                window.MicroBlocksPiUpdates.open(); if (callback) callback(0); return;
-            }
-            if (endpoint.startsWith('board.installVM') || endpoint === 'board.toggleBLE') {
-                MB_editor.inform('Install or update board firmware using the desktop USB editor.');
-                if (callback) callback(0); return;
-            }
-            return call(endpoint, params, callback);
-        };
         // Measure the real workspace: safe-area/keyboard/rotation and toolbar
         // height cannot be represented by the upstream desktop constants.
         IDE.resize = (paint = true) => {
@@ -343,7 +360,7 @@
         }, 100);
         setInterval(() => {
             const verified = MB_connection.port?.iphonePort?.isConnected() &&
-                MB_connection.connectedToBoard() && Number.isInteger(MB_connection.vmVersion);
+                MB_connection.connectedToBoard() && Number.isInteger(MB_connection.vmVersion) && MB_connection.vmVersion > 0;
             if (connectingPort) {
                 if (connectingPort.error || connectingPort.closed) {
                     $('iphone-sheet-status').textContent = connectingPort.error || 'Board link closed. Connect to retry.';
@@ -361,7 +378,8 @@
             document.body.classList.toggle('iphone-connected', !!verified);
             // Never leave run/stop enabled against an unverified native link.
             document.querySelectorAll('.top-bar__controls-run, .top-bar__controls-stop').forEach(button => {
-                button.disabled = !verified;
+                button.disabled = !verified || (button.classList.contains('top-bar__controls-run') &&
+                    syncing.has(MB_connection.port));
             });
         }, 500);
     });

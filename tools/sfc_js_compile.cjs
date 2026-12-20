@@ -4,7 +4,10 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {load}=require('../tests/support/js_editor_headless.cjs');
 function open(assets,text){
-    const h=load(assets);
+    const fixture=load(assets);
+    // Compiling and reopening the largest charts builds hundreds of worker
+    // Morphs. Keep a bounded deadline per operation even on shared CI runners.
+    const h={...fixture,evaluate:(code,timeout=90000)=>fixture.evaluate(code,timeout)};
     for(const name of ['sfc-core.js','sfc-editor.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/js-editor',name),'utf8'),h.context,{filename:name});
     h.set('text',text);h.evaluate('MB_editor.project=new MB_Project();MB_editor.project.loadFromString(text);MB_editor.codeManager=new MB_CodeManager(MB_editor.project);');
     return h;
@@ -13,6 +16,8 @@ function compile(assets,text){
     const h=open(assets,text);
     const result=h.evaluate(`(()=>{
         const p=MB_editor.project,m=MB_editor.codeManager,state=MicroBlocksSFC.preflight(m);
+        // The offline report contains every function, including unused library helpers.
+        m.assignFunctionIDs([]);
         const functions=p.allFunctions(),scripts=p.allScripts().filter(b=>b&&!b.isFunctionDefinition());
         const chunks=[...functions,...scripts].map(item=>({id:item instanceof MB_Function?m.functionChunkIDs.get(item.functionName):m.ensureChunkIdFor(item),
             kind:m.chunkTypeFor(item),bytes:m.compiledBytesFor(item)}));

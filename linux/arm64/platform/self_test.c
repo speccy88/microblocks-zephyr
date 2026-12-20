@@ -61,6 +61,6 @@ int linuxPlatformSelfTest(void){
  received_count=0;good=good&&send_packet(assign_run,sizeof(assign_run));for(int i=0;i<200;i++)pump();
  received_count=0;good=good&&send_packet(get_variable,sizeof(get_variable))&&wait_message(21,2,42);
  struct utsname system;if(uname(&system))strcpy(system.machine,"unknown");
- printf("{\"result\":\"%s\",\"scope\":\"real SmallVM v417; local PTY; no external peripherals\",\"architecture\":\"%s\",\"arithmetic\":%d,\"variable\":%d,\"network_listener\":false}\n",good?"PASS":"FAIL",system.machine,good?12:0,good?42:0);
+ printf("{\"result\":\"%s\",\"scope\":\"real SmallVM v430; local PTY; no external peripherals\",\"architecture\":\"%s\",\"arithmetic\":%d,\"variable\":%d,\"network_listener\":false}\n",good?"PASS":"FAIL",system.machine,good?12:0,good?42:0);
  return good?0:1;
 }

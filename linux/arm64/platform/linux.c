@@ -99,7 +99,7 @@ int linuxPlatformOpen(const char *data_dir,const char *pty_info){
  char info_temporary[80];snprintf(info_temporary,sizeof(info_temporary),".pty-info-%ld.tmp",(long)getpid());
  int fd=openat(directory_fd,info_temporary,O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC,0600);
  need(fd>=0,"cannot create private PTY info staging file");
- char json[512];int count=snprintf(json,sizeof(json),"{\"pty\":\"%s\",\"pid\":%ld,\"transport\":\"pty\",\"vm_version\":417,\"network_listener\":false}\n",pty_path,(long)getpid());
+ char json[512];int count=snprintf(json,sizeof(json),"{\"pty\":\"%s\",\"pid\":%ld,\"transport\":\"pty\",\"vm_version\":430,\"network_listener\":false}\n",pty_path,(long)getpid());
  if(count<=0||count>=(int)sizeof(json)||write_all(fd,json,(size_t)count)||fsync(fd)||close(fd)){
   close(fd);unlinkat(directory_fd,info_temporary,0);linuxPlatformFatal("cannot write PTY info");
  }

@@ -29,7 +29,7 @@ class Opener:
         if not isinstance(value,bytes):value=json.dumps(value).encode()
         return Response(value,request.full_url)
 
-def package(version='pi417-next',vm=417,caps=None,commit='2'*40):
+def package(version='pi430-next',vm=430,caps=None,commit='2'*40):
     binary=bytearray(80);binary[:6]=b'\x7fELF\x02\x01';struct.pack_into('<H',binary,18,183)
     metadata={'version':version,'vm_version':vm,'source_commit':SOURCE,'architecture':'linux-aarch64',
         'capabilities':['python-extensions'] if caps is None else caps,'binary_sha256':hashlib.sha256(binary).hexdigest()}
@@ -44,7 +44,7 @@ def package(version='pi417-next',vm=417,caps=None,commit='2'*40):
 class GitHubTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)
-        self.config={'vm_version':417,'binary_sha256':'0'*64,'native_port_commit':'1'*40,'required_runtime_capabilities':['python-extensions']}
+        self.config={'vm_version':430,'binary_sha256':'0'*64,'native_port_commit':'1'*40,'required_runtime_capabilities':['python-extensions']}
         self.save_config();self.updater=BrowserUpdater(self.root,'/not-executed',None,None)
     def tearDown(self):self.tmp.cleanup()
     def save_config(self):(self.root/'service.json').write_text(json.dumps(self.config))
@@ -60,7 +60,7 @@ class GitHubTests(unittest.TestCase):
     def test_verified_latest_choice_only_stages_and_exposes_source(self):
         source,opener,release,metadata=self.source();progress=[]
         result=source.check(False,progress.append)
-        self.assertEqual(result['choices'][0]['version'],'pi417-next')
+        self.assertEqual(result['choices'][0]['version'],'pi430-next')
         self.assertEqual(result['choices'][0]['repository'],'speccy88/microblocks-zephyr')
         selected=source.choose('11:22')
         self.assertEqual(selected['state'],'prepared');self.assertFalse(selected['native_install_enabled'])
@@ -104,8 +104,8 @@ class GitHubTests(unittest.TestCase):
                 self.assertFalse(source.check(False,lambda x:None)['choices'])
     def test_checksum_file_fallback_is_exact(self):
         source,opener,release,_=self.source();asset=release['assets'][0];digest=asset.pop('digest')[7:]
-        release['assets'].append({'name':'SHA256SUMS','browser_download_url':DOWNLOAD+'pi417-next/SHA256SUMS'})
-        opener.values[DOWNLOAD+'pi417-next/SHA256SUMS']=(digest+'  '+asset['name']+'\n').encode()
+        release['assets'].append({'name':'SHA256SUMS','browser_download_url':DOWNLOAD+'pi430-next/SHA256SUMS'})
+        opener.values[DOWNLOAD+'pi430-next/SHA256SUMS']=(digest+'  '+asset['name']+'\n').encode()
         self.assertTrue(source.check(False,lambda x:None)['choices'])
     def test_expired_or_changed_selection_cannot_be_prepared(self):
         source,_,_,_=self.source();source.check(False,lambda x:None)

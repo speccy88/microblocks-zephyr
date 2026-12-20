@@ -2,8 +2,8 @@
 
 The default web editor, phone layout, optional board web assets, Linux JS package
 and bundled iPhone editor share `web/js-editor/sfc-core.js` and `sfc-editor.js`.
-They extend the pinned upstream JavaScript editor; its engine files and v417
-runtime remain unchanged. The legacy GP implementation and branch stay separate.
+They extend the 3.0.5 pilot editor using standard SmallVM v430 bytecode.
+The historical GP implementation remains separate.
 
 Choose **Control** for the seven SFC blocks. Create shared variables in
 **Variables** first. Select a distinct variable for each step and select shared
@@ -32,7 +32,7 @@ module. That module is regenerated at compilation; keep your source in the nativ
 blocks. Save/reopen, undo, locale rebuilds and repeated compilation retain them.
 
 Limits are checked before variable names or code are uploaded: eight step workers
-across charts, ten worker/script tasks, 128 shared variables, 256 code chunks,
+across charts, ten worker/script tasks, 128 shared variables, 255 code chunks,
 24 transition edges/guards per chart, and the actual 1000-byte padded wire bound.
 Serial sequences use inline code. Branch charts belong in top-level scripts,
 outside user functions. Worker actions cannot capture enclosing locals, contain

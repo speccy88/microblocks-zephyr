@@ -1,11 +1,17 @@
-# iPhone wireless editor — first slice
+# iPhone wireless editor
 
-## Behavior and acceptance contract (2026-11-01)
+## JavaScript editor and runtime
 
-Build on `codex/js-editor-migration-20261027` and its exact official JS pin
-`5564b1e42d6790360450ebf11c9eb33a1c6877f2`. Preserve the independent GP/SFC
-branch. This profile does not upgrade firmware or import the Linux primitive
-map into microcontroller programs.
+The iPhone profile on `main` bundles the [MicroBlocks 3.0.5 pilot](MICROBLOCKS_3_0_5.md)
+and tests its Wi-Fi adapter against SmallVM 430. Installing the app leaves
+board firmware unchanged. The compiler keeps Linux primitive sets separate
+from the supported board profiles.
+
+The pilot calls the connection and firmware APIs directly. The phone overlay
+routes USB and BLE connection requests to the Wi-Fi sheet. Firmware installation
+requires the desktop editor. The form temporarily takes keyboard focus from
+Morphic and returns it on close. Generated pages omit the upstream service
+worker and usage reporting.
 
 The local compiler overlay maps `rlcd`, `fruitJam` and `xrp` to the canonical
 ports' `IOPrims` index 3. It copies the compiler map without changing the
@@ -15,7 +21,7 @@ libraries are available in `Libraries/Zephyr`; custom matrix/media/SFC slots
 remain outside this slice. Compiling a board primitive does not prove its
 physical peripheral works.
 
-The first app bundles the real editor for offline editing and uses a native
+The app bundles the editor for offline editing and uses a native
 `URLSessionWebSocketTask` bridge for station-mode Wi-Fi programming. A user
 enters the board's private IPv4 address and explicitly connects. The socket
 uses `/ws/vm`, the board's existing exact HTTP Origin, and its `ready` marker.
@@ -88,11 +94,16 @@ phone ergonomics, gesture latency and board-radio acceptance remain separate.
 
 ## Build on macOS
 
-Requires Xcode with an iOS 17+ SDK, Python 3, Git and XcodeGen. Fetch the exact
-editor pin into a source cache using verified Git transport, then:
+Use Xcode with an iOS 17+ SDK, Python 3, Git and XcodeGen. Run these commands
+from the project root with a fresh output directory. The packager reads
+the exact Git object from the mirror and verifies each file against
+[`editor-js.json`](../dependencies/editor-js.json), including the two
+official pilot scripts supplied in the project.
 
 ```sh
-python3 tools/package_iphone_editor.py --source /path/to/smallvm-git --output ios/MicroBlocks/Editor
+git init build-artifacts/editor-upstream
+git -C build-artifacts/editor-upstream fetch --depth=1 --no-tags https://github.com/djzrs/smallvm-frok.git b8b0b5ab18e74a36ae76962f0eb43ca30d644325
+python3 tools/package_iphone_editor.py --source build-artifacts/editor-upstream --output ios/MicroBlocks/Editor
 cd ios
 xcodegen generate
 xcodebuild -project MicroBlocks.xcodeproj -scheme MicroBlocks -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
@@ -107,7 +118,14 @@ plain-HTTP LAN firmware; it does not enable arbitrary internet loads. Transport
 is not encrypted: use the board on the intended trusted local network. A future
 WSS firmware path needs its own certificate/identity design.
 
-## Evidence and remaining gates
+## Verification and remaining tests
+
+The 3.0.5 browser test checks the displayed version data, the wireless sheet,
+project export and editing in portrait and landscape. The Linux loopback test
+checks the actual version reply, upload, CRC, arithmetic and reconnect with
+VM 430. Both run without a physical phone.
+
+### Historical results from November 2026
 
 See `evidence/2026-11-01/iphone/validation.json` for actual executed checks.
 Implementation commit `496b904ad65ad11db3ef56e26916f06667851e70` passes all
@@ -127,7 +145,9 @@ events moved an existing block and added one from the palette; the workspace
 expanded after the drop. Export cancellation and successful serialization/
 reparse were checked with explicit synthetic native-share responses.
 
-The CI also builds the actual pinned native SmallVM under ASan/UBSan and runs
+### Current test coverage
+
+CI also builds the pinned native SmallVM under ASan/UBSan and runs
 the iPhone JS adapter through the existing loopback WebSocket/PTY bridge. The
 real compiler uploads a chunk with CRC acknowledgement; the actual interpreter
 returns 42, then stop/reconnect and retained CRC readback pass. Only the native

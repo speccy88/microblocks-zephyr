@@ -54,6 +54,10 @@
 		<script type="text/javascript" src="ui/filebrowser.js" defer></script>
 		<script type="text/javascript" src="ui/graph.js" defer></script>
 
+		<!-- Support for USB on Android -->
+		<script type="text/javascript" src="lib/webUSBBridges.js"></script>
+		<script type="text/javascript" src="lib/webUSBSerial.js"></script>
+
 		<!-- Firmware upload support -->
 		<script type="text/javascript" src="lib/usbDfuDevice.js" defer></script>
 		<script type="text/javascript" src="engine/flasher.js" defer></script>
@@ -160,7 +164,6 @@
 		<script type="text/javascript" src="engine/mb-block-search.js"></script>
 		<script type="text/javascript" src="engine/mb-code-manager.js"></script>
 		<script type="text/javascript" src="engine/mb-comm-port.js"></script>
-		<script type="text/javascript" src="engine/mb-compare.js"></script>
 		<script type="text/javascript" src="engine/mb-compiler.js"></script>
 		<script type="text/javascript" src="engine/mb-connection.js"></script>
 		<script type="text/javascript" src="engine/mb-decompiler.js"></script>
@@ -172,7 +175,6 @@
 		<script type="text/javascript" src="engine/mb-function.js"></script>
 		<script type="text/javascript" src="engine/mb-help-strings.js"></script>
 		<script type="text/javascript" src="engine/mb-help.js"></script>
-		<script type="text/javascript" src="engine/mb-jsAPI.js"></script>
 		<script type="text/javascript" src="engine/mb-library-widgets.js"></script>
 		<script type="text/javascript" src="engine/mb-boardie.js"></script>
 		<script type="text/javascript" src="engine/mb-parser.js"></script>
@@ -190,6 +192,16 @@
 
 		<!-- Start IDE when page is loaded -->
 		<script>
+			registerServiceWorker = async function () {
+			  if (!("serviceWorker" in navigator)) return;
+
+			  try {
+				const registration = await navigator.serviceWorker.register("./sw.js");
+			  } catch (error) {
+				console.error("Service worker registration failed:", error);
+			  }
+			};
+
 			var world, mbEditor;
 			window.onload = function () {
 				var FPS = 60,
@@ -201,6 +213,7 @@
 					requestAnimationFrame(loop);
 					if (timestamp - lastStep >= 250) { // four times a second, as GP steps its scripter
 						lastStep = timestamp;
+						MB_editor.updateStopping();
 						MB_editor.step();
 					}
 					if (timestamp - lastTime < 1000 / FPS) {
@@ -217,21 +230,31 @@
 					// Hack: Wait a bit before starting to let everything finish loading...
 					MorphicPreferences.isFlat = true;
 					world = new WorldMorph(document.getElementById('canvas'), false);
+
+					// A "lang=<code>" URL parameter sets the language before IDE.init() runs.
+					const langCode = new URL(location.href).searchParams.get('lang');
+					if (langCode) MB_editor.saveToUserPreferences('locale', langCode.toLowerCase());
+
 					IDE.init();
 					mbEditor = MB_editor.open(world);
 					IDE.resize(); // place the world canvas over the workspace slot
+					MB_editor.logUsage();
 					// Started first, so the IDE keeps running while a link's project asks a question.
 					requestAnimationFrame(loop);
 					// Before a link's project, so the work a crash left behind is offered first.
-					if (MB_editor.autosave) await MB_editor.autosave.start();
+					// Restored work stands in for the link, which may be a different project.
+					const restored = MB_editor.autosave && (await MB_editor.autosave.start());
 					try {
 						// A link the page was opened with.
-						await MB_editor.importFromURL(location.href);
+						if (!restored) await MB_editor.importFromURL(location.href);
 					} catch (error) {
 						// The IDE still runs: a link nobody can open is not a dead page.
 						console.error('Could not open this link:', error);
 					}
 				}, 500);
+
+				registerServiceWorker();
+
 			};
 		</script>
 

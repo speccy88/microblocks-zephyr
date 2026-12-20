@@ -5,6 +5,9 @@ The [reference inventory](../../dependencies/xrp-production-reference.json),
 [feature acceptance plan](../../docs/XRP_PARITY.md) and
 [canonical capability manifest](hardware.json) record the exact scope.
 
+New builds target SmallVM v430 and keep the actuator lock. The installed
+v417 build and its test evidence remain the baseline.
+
 The integrated SmallVM v417 / real Arduino API / Zephyr image is now installed
 on the identified XRP, with the user's flash authorization and motor supply off.
 SWD identified RP2350 rev2, QFN80 and Winbond W25Q128JV 16 MiB. The original

@@ -28,7 +28,7 @@
       "card_note": "USB installation guide",
       "mode": "guide",
       "method": "Pinned Zephyr build and USB programming",
-      "summary": "The standalone ESP32-S3 RLCD target includes SmallVM v417 and has physical installation and runtime evidence. Installation uses host Zephyr/esptool tooling; this page does not flash USB.",
+      "summary": "The ESP32-S3 RLCD source targets SmallVM v430. Hardware tests used v417. Install with Zephyr and esptool on the host.",
       "steps": [
         "Use the exact ESP32-S3-RLCD-4.2 N16R8 target and the pinned workspace described in the board guide.",
         "Build the standalone SmallVM profile with its verified VM/editor sources and your local private configuration.",
@@ -93,7 +93,7 @@
       "card_note": "Linux source installer",
       "mode": "guide",
       "method": "Install on 64-bit Pi Linux",
-      "summary": "The current installer builds pinned native SmallVM v417, its local JavaScript editor and isolated Python/Blinka environment on the Pi. It is a Linux software installation, not USB firmware flashing.",
+      "summary": "The current installer builds pinned native SmallVM v430, its local JavaScript editor and isolated Python/Blinka environment on the Pi. It is a Linux software installation, not USB firmware flashing.",
       "steps": [
         "Use a Raspberry Pi 5 with current 64-bit Pi OS/Debian and the prerequisites listed in the source-installer guide.",
         "Review and run the published install-pi5.sh bootstrap on the Pi as an ordinary account. Its downloaded source archive is pinned and hash-checked.",

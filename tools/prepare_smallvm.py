@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare an audited v417 snapshot without modifying the upstream checkout."""
+"""Prepare an audited v430 snapshot without modifying the upstream checkout."""
 # SPDX-License-Identifier: MIT
 import argparse
 import hashlib
@@ -9,14 +9,17 @@ from pathlib import Path
 
 def replace_once(text, old, new):
     if text.count(old) != 1:
-        raise ValueError(f"Unexpected v417 source; patch anchor count is {text.count(old)}: {old[:70]!r}")
+        raise ValueError(f"Unexpected v430 source; patch anchor count is {text.count(old)}: {old[:70]!r}")
     return text.replace(old, new, 1)
 
 
 def prepare(source, output, strict_digital_arity=False):
     manifest = json.loads((source / "provenance.json").read_text())
-    if manifest["canonical_commit"] != "2071df569623ba9cdcd6f8106b61796e047df38b":
-        raise ValueError("Only the reviewed v417 source revision is supported")
+    pin = Path(__file__).resolve().parents[1] / "dependencies/smallvm-v430.json"
+    if manifest != json.loads(pin.read_text(encoding="utf-8")):
+        raise ValueError("Only the reviewed v430 source manifest is supported")
+    if hashlib.sha256((source / "LICENSE").read_bytes()).hexdigest() != manifest["license_sha256"]:
+        raise ValueError("SmallVM license mismatch")
     for item in manifest["files"]:
         path = Path(item["path"])
         if path.is_absolute() or ".." in path.parts or path.parts[0] != "vm":
@@ -54,6 +57,10 @@ def prepare(source, output, strict_digital_arity=False):
 
     path = output / "vm/runtime.c"
     text = replace_once(path.read_text(encoding="utf-8"), "#ifdef __ZEPHYR__", "#if defined(__ZEPHYR__) && !defined(SMALLVM_ZEPHYR)")
+    # These boards have no Jacdac driver. Leave native primitive slots 0-21
+    # unchanged and let P4 retain its existing extension table starting at 22.
+    text = replace_once(text, "\taddJacdacPrims();\n", "")
+    text = replace_once(text, "\tresetJacdacReadings();\n", "")
     text = text.replace("delay(", "smallvmDelay(")
     text = replace_once(text, "uint32 lastRcvTime = 0;", "uint32 lastRcvTime = 0;\nstatic uint32 lastByteTime = 0;")
     text = replace_once(text,
@@ -86,23 +93,29 @@ def prepare(source, output, strict_digital_arity=False):
         "#if defined(SMALLVM_ZEPHYR) && defined(CONFIG_ESP_SPIRAM)\n"
         "\tstatic uint8 flash[HALF_SPACE] __attribute__((aligned(32), section(\".ext_ram.bss\")));\n"
         "\t#else\n\tstatic uint8 flash[HALF_SPACE] __attribute__((aligned(32)));\n\t#endif")
+    # ptrdiff_t is a long on wasm32. Use the correct conversion for offsets
+    # in the upstream memory and code-store diagnostics on all 32-bit ports.
+    for fmt in ("bad %d: %x", "%d: %x %x", "Record at offset %d", "used %d c0"):
+        text = replace_once(text, fmt, fmt.replace("%d", "%td"))
     text = text.replace("Compacted RAM code store (%lu msecs)", "Compacted RAM code store (%u msecs)")
     text += "\n#ifdef SMALLVM_ZEPHYR\nunsigned char *smallvmCodeData(void) { return flash; }\nunsigned smallvmCodeSize(void) { return sizeof(flash); }\n#endif\n"
     path.write_text(text, encoding="utf-8", newline="\n")
 
     path = output / "vm/mem.c"
     text = replace_once(path.read_text(encoding="utf-8"), "#if defined(NRF51)", "#if defined(SMALLVM_ZEPHYR)\n\t#define OBJSTORE_BYTES (64 * 1024)\n#elif defined(NRF51)")
-    text = replace_once(text, "static OBJ objstore[OBJSTORE_WORDS];",
+    text = text.replace("%d type: %d words:", "%td type: %d words:")
+    text = replace_once(text, "%d FREE %d", "%td FREE %d")
+    text = replace_once(text, "static OBJ objstore[((OBJSTORE_BYTES / 4) + 4)];",
         "#if defined(SMALLVM_ZEPHYR) && defined(CONFIG_ESP_SPIRAM)\n"
-        "\tstatic OBJ objstore[OBJSTORE_WORDS] __attribute__((section(\".ext_ram.bss\")));\n"
-        "\t#else\n\tstatic OBJ objstore[OBJSTORE_WORDS];\n\t#endif")
+        "\tstatic OBJ objstore[((OBJSTORE_BYTES / 4) + 4)] __attribute__((section(\".ext_ram.bss\")));\n"
+        "\t#else\n\tstatic OBJ objstore[((OBJSTORE_BYTES / 4) + 4)];\n\t#endif")
     path.write_text(text, encoding="utf-8", newline="\n")
     path = output / "vm/mem.h"
     text = replace_once(path.read_text(encoding="utf-8"),
         "#define int2obj(n) ((OBJ) (((n) << 1) | 1))",
         "#define int2obj(n) ((OBJ) (((uint32) (n) << 1) | 1u))")
     path.write_text(text, encoding="utf-8", newline="\n")
-    print("Prepared verified SmallVM v417 with bounded scheduling and RAM-only code storage")
+    print("Prepared verified SmallVM v430 with bounded scheduling and RAM-only code storage")
 
 
 if __name__ == "__main__":

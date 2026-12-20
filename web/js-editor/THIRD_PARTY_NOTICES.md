@@ -1,11 +1,14 @@
 # Pinned JavaScript editor: notices and source
 
-This experimental package uses the official MicroBlocks source repository:
-https://codeberg.org/MicroBlocks/smallvm . `source-manifest.json` records the
-exact commit, Git blob IDs, SHA-256 digests, original paths and sizes. The
-matching source is available at that commit; the engine is included unchanged
-in source form. Local integration sources are in `web/js-editor/` of the
-MicroBlocks-Zephyr migration branch. Keep these notices with redistributed files.
+MicroBlocks 3.0.5-pilot is developed at https://codeberg.org/MicroBlocks/smallvm.
+This package uses a pinned snapshot from https://github.com/djzrs/smallvm-frok.
+Two files in the snapshot differ from the published pilot. The package uses
+the official 3.0.5 copies of `engine/mb-compiler.js` and `engine/mb-editor.js`
+from https://microblocks.fun/run-pilot/engine/. Each engine file is included
+unchanged in source form. `source-manifest.json` records the exact snapshot,
+original Git blob IDs, download URLs for the two separate files, sizes and
+SHA-256 digests. Local editor adaptations are in `web/js-editor/` on the
+MicroBlocks-Zephyr main branch. Keep these notices with redistributed files.
 
 - MicroBlocks editor engine and relevant local adaptations: MPL-2.0; preserve
   each source header. The upstream notice and full MPL text are under
@@ -21,6 +24,9 @@ MicroBlocks-Zephyr migration branch. Keep these notices with redistributed files
 - `lib/FileSaver.js`: Eli Grey, MIT, with its upstream copyright header and
   license source link retained.
 - `lib/usbDfuDevice.js`: Silicon Witchery AB, ISC; full notice in that source.
+- `lib/webUSBSerial.js` is Google's Web Serial polyfill under Apache-2.0.
+  The full license accompanies this package in `licenses/Apache-2.0.txt`.
+- `lib/webUSBBridges.js` is distributed under MPL-2.0.
 - Local packaging tools: MIT, see `licenses/LOCAL-MIT.txt`.
 
 Source headers and individual asset notices govern their respective files;
