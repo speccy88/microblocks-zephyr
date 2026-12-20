@@ -64,3 +64,12 @@ list the SDK and the separate GP 2.5.8 assets for the legacy on-board desktop.
 - The cloud host denied Unix-domain socket creation. The full local Python
   suite encountered 130 errors in MicroDuck and Python service tests. The
   Linux CI checks retain these tests without exclusions.
+- [GitHub's Linux runner](https://github.com/speccy88/microblocks-zephyr/actions/runs/50637257412)
+  passed the full repository validator on commit `01e32d2`, including the
+  service tests blocked on the local cloud host.
+- Chromium opened the eight desktop editors and confirmed the 3.0.5 pilot
+  and VM 430 version file. P2 compilation covered the automatic libraries
+  and six optional libraries. All three pinned P2 installer image hashes
+  matched. The installer browser test used a simulated serial device.
+- The Pi installer downloaded the commit archive, verified its SHA-256 and
+  completed a dry run for VM 430 with no installation or service changes.

@@ -16,8 +16,8 @@ import tempfile
 import urllib.request
 from urllib.parse import urlsplit
 
-SOURCE_COMMIT = '3bc837b515d3ddd9df6ec353e9c0e139dda1cdde'
-SOURCE_SHA256 = 'f8289ea49c28295207ca7fc5c757141b4afadc46328a23d5adeaa98932b72a05'
+SOURCE_COMMIT = '01e32d2b6fc93579ba832e6b03039d9fce049573'
+SOURCE_SHA256 = 'bf4a1dba9efb969f9ed14330b38dc7bb31e423ce3f148f9f0af240503e6ab75d'
 SOURCE_URL = 'https://github.com/speccy88/microblocks-zephyr/archive/' + SOURCE_COMMIT + '.tar.gz'
 MAX_ARCHIVE = 64 * 1024 * 1024
 MAX_EXPANDED = 256 * 1024 * 1024

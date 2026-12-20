@@ -30,8 +30,8 @@ To review before execution, download the same URL with `curl -fL -o
 install-pi5.sh URL`, read it, then use `bash install-pi5.sh` with your chosen
 options. `--bootstrap-info` prints its source identity without downloading or
 installing. The bootstrap pins source commit
-`3bc837b515d3ddd9df6ec353e9c0e139dda1cdde` and GitHub source archive SHA256
-`f8289ea49c28295207ca7fc5c757141b4afadc46328a23d5adeaa98932b72a05`.
+`01e32d2b6fc93579ba832e6b03039d9fce049573` and GitHub source archive SHA256
+`bf4a1dba9efb969f9ed14330b38dc7bb31e423ce3f148f9f0af240503e6ab75d`.
 It checks the complete downloaded archive before extracting or running code.
 The current entry builds the verified source revision rather than claiming a
 published native ARM64 release. Future bootstrap revisions require review and
