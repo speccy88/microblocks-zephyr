@@ -5,14 +5,25 @@ import argparse
 from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+import re
 import threading
 from playwright.sync_api import sync_playwright
 from mobile_web_smoke import QuietHandler
 
 
 def exercise(page, root, out):
-    page.goto(root + '/mobile/')
+    # Reproduce the iPhone cold-start failure with _body.css unavailable.
+    # The public document must also tolerate all other startup CSS and JS
+    # requests being blocked. A worker must not mask a network dependency.
+    external = []
+    def block(route):
+        external.append(route.request.url)
+        route.abort()
+    page.route(re.compile(r'\.(css|js)(?:\?|$)'), block)
+    page.goto(root + '/mobile/start.html')
     page.wait_for_function('window.MicroBlocksIPhone?.gestures')
+    assert not external, external
+    assert page.locator('link[rel="stylesheet"], script[src]').count() == 0
     page.wait_for_function('GetText.currentLocale === "fr" && document.documentElement.lang === "fr"')
     assert page.locator('#iphone-welcome').is_visible()
     page.locator('#iphone-choose').tap()
@@ -75,7 +86,7 @@ def main():
                     options.update(executable_path=args.browser, chromium_sandbox=True)
                 browser = getattr(pw, args.engine).launch(**options)
                 page = browser.new_page(viewport={'width': 375, 'height': 667}, device_scale_factor=2,
-                                        is_mobile=True, has_touch=True, locale='fr-CA')
+                                        is_mobile=True, has_touch=True, locale='fr-CA', service_workers='block')
                 errors = []
                 page.on('pageerror', lambda error: errors.append(str(error)))
                 exercise(page, f'http://127.0.0.1:{server.server_port}', args.output)

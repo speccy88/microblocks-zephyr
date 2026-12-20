@@ -15,6 +15,12 @@ import re
 PWA = Path(__file__).resolve().parents[1] / 'web/mobile/pwa'
 
 
+def inline_asset(tag, url, text):
+    if f'</{tag}' in text.lower():
+        raise ValueError(f'Unexpected closing {tag} in {url}')
+    return f'<{tag} data-source="{url}">{text}</{tag}>'
+
+
 def install_tags(prefix=''):
     return (f'<link rel="manifest" href="{prefix}manifest.json">\n'
             f'<link rel="apple-touch-icon" sizes="180x180" href="{prefix}icons/blocks-180.png">\n'
@@ -29,8 +35,9 @@ def add_pwa(files):
     for name in ('manifest.json', 'mobile-install.js', 'mobile-install.css'):
         files[name] = (PWA / name).read_bytes()
 
-    def url(name):
-        return name + '?v=' + sha256(files[name]).hexdigest()[:16]
+    def embed(tag, name):
+        url = name + '?v=' + sha256(files[name]).hexdigest()[:16]
+        return inline_asset(tag, url, files[name].decode('utf-8'))
 
     # Replace the upstream Bunny icons and duplicate Apple meta tags together.
     html = files['index.html'].decode()
@@ -38,24 +45,30 @@ def add_pwa(files):
             '<meta name="theme-color" content="#16233b">\n'
             '<meta name="apple-mobile-web-app-status-bar-style" content="black">\n'
             '<link rel="icon" type="image/svg+xml" href="icons/blocks.svg">\n'
-            f'<link rel="stylesheet" href="{url("mobile-install.css")}">\n'
-            f'<script src="{url("mobile-install.js")}" defer></script>')
+            + embed('style', 'mobile-install.css') + '\n'
+            + embed('script', 'mobile-install.js'))
     html, count = re.subn(r'<meta name="apple-mobile-web-app-capable".*?<meta name="msapplication-TileColor"[^>]*>',
-                          tags, html, flags=re.S)
+                          lambda _: tags, html, flags=re.S)
     if count != 1 or html.count('rel="manifest"') != 1:
         raise ValueError('Review changed mobile app metadata')
-    files['microblocks.html'] = files['index.html'] = html.encode()
+    # Earlier workers serve their cached index even for new query strings.
+    # Provide a fresh entry path without changing the existing app identity.
+    files['start.html'] = files['microblocks.html'] = files['index.html'] = html.encode()
 
     # One bounded transfer avoids hundreds of individual requests to Pages.
     # The index is part of the worker, so mismatched deployments fail install
     # before replacing a working offline copy.
     data = bytearray()
     index = {}
+    offsets = {}
     for path, content in sorted(files.items()):
         if path in ('purejs.html', 'source-manifest.json') or path.startswith('licenses/'):
             continue
-        index[path] = [len(data), len(data) + len(content)]
-        data.extend(content)
+        # Aliases of the self-contained document share one archive slice.
+        if content not in offsets:
+            offsets[content] = [len(data), len(data) + len(content)]
+            data.extend(content)
+        index[path] = offsets[content]
     packed = files['mobile-offline.pack'] = gzip.compress(bytes(data), compresslevel=6, mtime=0)
     worker = (PWA / 'mobile-worker.js').read_text(encoding='utf-8')
     worker = worker.replace('__PACK_SHA256__', sha256(packed).hexdigest())

@@ -32,6 +32,7 @@ class TouchApp(unittest.TestCase):
         self.assertIn(install_tags(''), files['index.html'].decode())
         self.assertIn('mobile/manifest.json', install_tags('mobile/'))
         self.assertEqual(files['index.html'], files['microblocks.html'])
+        self.assertEqual(files['index.html'], files['start.html'])
         self.assertNotIn(b'Bunny', files['index.html'])
         for size in (180, 192, 512):
             icon = files[f'icons/blocks-{size}.png']
@@ -54,6 +55,8 @@ class TouchApp(unittest.TestCase):
             self.assertEqual(archive[start:end], files[path], path)
         self.assertFalse({'mobile-offline.pack', 'mobile-worker.js', 'purejs.html'} & index.keys())
         self.assertTrue({'index.html', 'files.txt', 'manifest.json'} <= index.keys())
+        self.assertEqual(index['index.html'], index['start.html'])
+        self.assertEqual(index['index.html'], index['microblocks.html'])
         return index
 
     @unittest.skipUnless(os.environ.get('MOBILE_EDITOR_SOURCE'), 'needs reviewed source')

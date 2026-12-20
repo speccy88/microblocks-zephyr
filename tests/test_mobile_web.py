@@ -23,8 +23,9 @@ class MobileSourceTests(unittest.TestCase):
         cache = Path(os.environ['MOBILE_EDITOR_SOURCE'])
         pages, _ = mobile_files(cache)
         board_files, _ = mobile_files(cache, runtime='board', board='waveshare')
+        self.assertNotIn(b'serviceWorker.register', board_files['index.html'])
+        self.assertIn(b'serviceWorker.register', pages['index.html'])
         for bundle in (pages, board_files):
-            self.assertNotIn(b'serviceWorker.register', bundle['index.html'])
             self.assertNotIn(b'MB_editor.logUsage()', bundle['index.html'])
             self.assertEqual(bundle['versions'].splitlines(), [b'IDE 3.0.5-pilot', b'VM 430'])
         for name in ['iphone-bootstrap.js','iphone-gestures.js','iphone.css','mobile-load.js','mobile-browser.js',
@@ -32,6 +33,18 @@ class MobileSourceTests(unittest.TestCase):
             version = hashlib.sha256(pages[name]).hexdigest()[:16]
             self.assertIn(name+'?v='+version, pages['index.html'].decode())
             self.assertNotIn(name+'?v=', board_files['index.html'].decode())
+        html = pages['index.html'].decode()
+        self.assertNotIn('data-mobile-href=', html)
+        self.assertNotIn('rel="stylesheet"', html)
+        self.assertIn(pages['styles/generic/_body.css'].decode(), html)
+        self.assertIn("url('img/resize.svg')", html)
+        self.assertIn(b'data-mobile-href="styles/generic/_body.css"', board_files['index.html'])
+        self.assertNotIn(b'id="mobile-sources"', board_files['index.html'])
+        sources = json.loads(re.search(r'<script id="mobile-sources" type="application/json">(.*?)</script>', html)[1])
+        schedule = json.loads(re.search(r'<script id="mobile-load-config" type="application/json">(.*?)</script>', html)[1])
+        self.assertEqual(set(sources), {script['src'] for script in schedule['scripts'] if 'src' in script})
+        for url, text in sources.items():
+            self.assertEqual(pages[url.split('?')[0]], text.encode(), url)
 
     def test_reviewed_template_is_exact_upstream_source(self):
         item = next(r for r in json.loads(source.MANIFEST.read_text())['files'] if r['path'] == 'purejs.html')

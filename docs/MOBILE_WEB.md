@@ -4,9 +4,11 @@
 
 The mobile package uses the [MicroBlocks 3.0.5 pilot](MICROBLOCKS_3_0_5.md)
 and the shared iPhone touch controls. The editor reads the local version file
-and the integration tests use SmallVM 430. GitHub Pages uses content hashes
-in script and stylesheet URLs to keep the editor and its overlays in sync
-during updates. Embedded HTTP servers retain their existing plain paths.
+and the integration tests use SmallVM 430. GitHub Pages embeds styles and
+startup scripts in the touch editor document, retaining each source name
+and content hash. A missing stylesheet request can no longer stop Safari
+at the loading screen. Embedded HTTP servers retain their existing plain
+paths and sequential loader.
 Generated entry points omit the upstream service worker and usage reporting.
 Only the public touch editor registers the scoped offline worker described below.
 See [Touch workspace and offline simulation](TOUCH_WORKSPACE.md) for the
@@ -89,6 +91,12 @@ bundle and virtual board. If service workers, storage or gzip decompression
 are unavailable, the editor remains usable online. A failed install leaves
 the previous worker in place. Close all touch editor tabs and the installed
 app, then reopen to activate a downloaded update without interrupting edits.
+If an older offline copy stops at the loading screen, open
+[the recovery entry](https://speccy88.github.io/microblocks-zephyr/mobile/start.html)
+online. Its path bypasses the original worker's cached entry points while
+preserving the app identity, local storage and project files. The worker
+checks the cached archive length before serving slices and falls back to
+the network when the previous archive can no longer be restored.
 
 `tests/mobile_pwa_smoke.py` uses a Pages-style nested path. It checks the
 installation sheet, shuts down the HTTP server, reopens the app, loads a

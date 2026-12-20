@@ -11,7 +11,7 @@ from js_editor_shared_assets import assets as shared_assets, SCRIPTS as SHARED_S
 from editor_branding import plain_wordmark
 from package_js_editor import ANCHOR, REDIRECT
 from add_simulator import simulator_assets
-from mobile_pwa import add_pwa
+from mobile_pwa import add_pwa, inline_asset
 
 BOARDS = {'waveshare': 'rlcd', 'fruit-jam': 'fruit-jam', 'xrp-rp2350': 'xrp'}
 
@@ -28,11 +28,13 @@ def mobile_files(source, runtime='pages', board=None, desktop='../?layout=deskto
     if runtime == 'pages':
         overlays.update(simulator_assets())
     simulator = ['simulator.js'] if runtime == 'pages' else []
-    # Pages serves assets with max-age=600. A changed document must request the
-    # matching UI bytes even when a returning browser has the prior release.
+    def resource(name):
+        return overlays[name] if name in overlays else files[name]
+
+    # Keep the original path and hash for each embedded source on Pages.
     # Board URLs stay unchanged for the embedded HTTP parsers.
     def resource_url(name):
-        data = overlays[name] if name in overlays else files[name]
+        data = resource(name)
         return name + ('?v=' + hashlib.sha256(data).hexdigest()[:16] if runtime == 'pages' else '')
     html = plain_wordmark(files['purejs.html'].decode('utf-8'))
     if html.count(REDIRECT) != 1 or html.count(ANCHOR) != 1 or html.count('window.onload = function () {') != 1:
@@ -50,15 +52,15 @@ def mobile_files(source, runtime='pages', board=None, desktop='../?layout=deskto
     html = html.replace('</head>', '<link rel="stylesheet" href="iphone.css">\n<link rel="stylesheet" href="mobile-entry.css">\n</head>')
     if runtime == 'pages':
         html = html.replace('</head>', '<link rel="stylesheet" href="simulator.css">\n</head>')
-    html = re.sub(r'(<link\b[^>]*rel="stylesheet"[^>]*?\bhref=")([^"]+)"',
-                  lambda m: m[1] + resource_url(m[2]) + '"', html)
     # Execute blocking scripts, then deferred scripts, exactly as the pinned
     # document does. One script/CSS request at a time fits the board servers.
-    blocking, deferred = [], []
+    blocking, deferred, sources = [], [], {}
     def script(match):
         attrs, body = match.groups()
         src = re.search(r'\bsrc="([^"]+)"', attrs)
         entry = {'src': resource_url(src[1])} if src else {'inline': body}
+        if src and runtime == 'pages':
+            sources[entry['src']] = resource(src[1]).decode('utf-8')
         (deferred if re.search(r'\bdefer\b', attrs) else blocking).append(entry)
         return ''
     # Remove the commented developer-script tag before parsing real tags.
@@ -66,12 +68,34 @@ def mobile_files(source, runtime='pages', board=None, desktop='../?layout=deskto
     html = re.sub(r'<script\b([^>]*)>(.*?)</script>', script, html, flags=re.S)
     if len(blocking) < 30 or not deferred:
         raise ValueError('Unexpected mobile script schedule')
-    html = re.sub(r'(<link\b[^>]*rel="stylesheet"[^>]*?)\bhref=', r'\1data-mobile-href=', html)
+    if runtime == 'pages':
+        # Safari must be able to open the editor even when a stylesheet
+        # request fails. Keep cascade order and rebase the pinned resize icon.
+        def style(match):
+            path = match[1]
+            css = resource(path).decode('utf-8')
+            if path == 'styles/components/_window.css':
+                css = css.replace('../../img/resize.svg', 'img/resize.svg')
+            return inline_asset('style', resource_url(path), css)
+        html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', style, html)
+        if 'rel="stylesheet"' in html:
+            raise ValueError('Review changed mobile stylesheet tags')
+    else:
+        html = re.sub(r'(<link\b[^>]*rel="stylesheet"[^>]*?)\bhref=', r'\1data-mobile-href=', html)
     html = re.sub(r'(<img\b[^>]*?)\bsrc=', r'\1data-mobile-src=', html)
     profile = {'runtime': runtime, 'board': BOARDS.get(board), 'surface': 'mobile',
                'desktop': desktop, 'startupEvent': 'microblocks-mobile-assets'}
     config = json.dumps({'scripts': blocking + deferred, 'profile': profile}, separators=(',', ':')).replace('<', '\\u003c')
-    startup = '<script id="mobile-load-config" type="application/json">' + config + '</script>\n<script src="'+resource_url('mobile-load.js')+'"></script>'
+    startup = '<script id="mobile-load-config" type="application/json">' + config + '</script>\n'
+    if runtime == 'pages':
+        # Ship the complete startup sequence in the document. JSON escaping
+        # protects literal HTML examples in upstream JS. Each classic script
+        # still executes separately, in the same order as on the board.
+        payload = json.dumps(sources, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+        startup += '<script id="mobile-sources" type="application/json">' + payload + '</script>\n'
+        startup += inline_asset('script', resource_url('mobile-load.js'), resource('mobile-load.js').decode('utf-8'))
+    else:
+        startup += '<script src="mobile-load.js"></script>'
     html = html.replace('</body>', startup + '\n</body>')
     if runtime == 'pages':
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'self\' data: blob:; connect-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\'; style-src \'self\' \'unsafe-inline\'; object-src \'none\'; base-uri \'self\'">')

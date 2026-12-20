@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// Bounded local startup for small board HTTP servers. Pages may preload assets.
+// Bounded local startup for small board HTTP servers. Pages embeds the startup assets.
 (() => {
     'use strict';
     const config = JSON.parse(document.getElementById('mobile-load-config').textContent);
@@ -48,27 +48,22 @@
     }
     async function start() {
         try {
-            // Avoid a full mobile round trip per dependency on Pages. The
-            // browser schedules concurrent downloads over HTTP/2, while the
-            // existing loader retains strict execution and stylesheet order.
-            // Never preload against the small embedded board HTTP servers.
-            if (config.profile.runtime === 'pages') {
-                const preload = (href, as) => {
-                    if (new URL(href, location.href).origin !== location.origin) return;
-                    const link = document.createElement('link');
-                    link.rel = 'preload'; link.as = as; link.href = href;
-                    document.head.append(link);
-                };
-                document.querySelectorAll('link[data-mobile-href]').forEach(link => preload(link.dataset.mobileHref, 'style'));
-                for (const script of config.scripts) if (script.src) preload(script.src, 'script');
-            }
+            const payload = document.getElementById('mobile-sources');
+            const sources = payload && JSON.parse(payload.textContent);
+            payload?.remove();
             for (const link of document.querySelectorAll('link[data-mobile-href]')) await resource('link', 'href', link.dataset.mobileHref);
             for (const image of document.querySelectorAll('img[data-mobile-src]')) {
                 await new Promise(resolve => { image.onload = image.onerror = resolve; image.src = image.dataset.mobileSrc; });
             }
             for (const script of config.scripts) {
-                if (script.src) await resource('script', 'src', script.src);
-                else { const node = document.createElement('script'); node.textContent = script.inline; document.head.append(node); }
+                if (script.src && !sources) {
+                    await resource('script', 'src', script.src);
+                    continue;
+                }
+                const node = document.createElement('script');
+                if (script.src) node.dataset.source = script.src;
+                node.textContent = script.src ? sources[script.src] : script.inline;
+                document.head.append(node);
             }
             window.dispatchEvent(new Event(config.profile.startupEvent));
             window.microblocksMobileStart();
