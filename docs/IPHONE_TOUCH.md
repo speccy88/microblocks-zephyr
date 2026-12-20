@@ -6,7 +6,8 @@ adapter. The supplied mobile Scratch image is a layout reference only.
 
 ## Behavior
 
-- The 56-pixel toolbar and lower controls have 44-pixel or larger targets.
+- The toolbar is 56 pixels high, or 48 on short landscape screens.
+  Upper and lower controls have 44-pixel or larger targets.
   Menu opens the original Project, Settings and Language controls. Blocks
   toggles the category palette. Add inserts a template without dragging.
   Zoom and framing are visible at the bottom. Tap the percentage for 100%

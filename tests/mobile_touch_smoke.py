@@ -162,6 +162,21 @@ def main():
                 page.goto(f'http://127.0.0.1:{server.server_port}/'+args.entry)
                 page.wait_for_function('typeof world !== "undefined" && world && MicroBlocksIPhone.gestures')
                 page.locator('[data-ide="app-preloader"]').wait_for(state='hidden')
+                if (width, height) == (667, 375):
+                    # A landscape iPhone SE starts a zoom-out near opposite
+                    # corners. Neither toolbar nor empty-project actions may
+                    # intercept a finger. Verify the actual pinch result.
+                    page.evaluate('MB_editor.setBlockScalePercent(250)')
+                    pair = [(50, height - 50), (width - 50, 50)]
+                    points = pair + [(250, height / 2), (width - 250, height / 2)]
+                    assert page.evaluate('points => points.every(p => document.elementFromPoint(...p) === canvas)', points)
+                    touch = Touch(page, context)
+                    touch.send('touchStart', pair)
+                    for step in range(1, 9):
+                        t = step * .15 / 8
+                        touch.send('touchMove', [(x*(1-t) + (width-x)*t, y*(1-t) + (height-y)*t) for x,y in pair])
+                    touch.send('touchEnd', [])
+                    page.wait_for_function('Math.abs(ZOOM - 1.75) < .01')
                 page.evaluate('text => MB_editor.openProjectFromString(text, "Touch example.ubp")', FIXTURE)
                 page.evaluate('MB_editor.setBlockScalePercent(100)')
                 page.wait_for_timeout(400)

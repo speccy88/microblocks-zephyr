@@ -285,3 +285,23 @@ body:not(.iphone-blocks-visible) #iphone-add { display:none; }
     .iphone-blocks-visible .iphone-view #iphone-blocks { width:70px; }
     .iphone-blocks-visible #iphone-blocks svg { display:none; }
 }
+
+/* Short landscape phones need an uninterrupted pinch area, even on a
+   blank project. Keep full-size buttons, reducing only the surrounding
+   padding and leaving the centre free of duplicate start actions. */
+@media (orientation:landscape) and (max-height:505px) {
+    :root { --header:48px; --simulator-top:52px; }
+    #iphone-welcome #iphone-choose { display:none; }
+    #iphone-welcome p { display:block; margin:6px auto; }
+    #iphone-welcome h1 { margin-bottom:4px; }
+    #iphone-welcome #iphone-example { position:absolute; top:100%; left:50%; transform:translateX(-50%); }
+    body:not(.iphone-blocks-visible) .iphone-view,
+    body:not(.iphone-blocks-visible) .scripts-pane-controls { bottom:3px; }
+    .iphone-view #iphone-blocks, #iphone-zoom, .touch-editor .scripts-pane-controls {
+        height:44px; padding-block:0; border:0; border-radius:12px;
+    }
+    .iphone-view #iphone-blocks { min-height:44px; }
+}
+@media (orientation:landscape) and (max-height:342px) {
+    #iphone-welcome #iphone-example { display:none; }
+}
